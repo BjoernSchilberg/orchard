@@ -61,7 +61,11 @@ def allocated(image):
 
 def compress(image, ranges, output):
     with output.open('wb') as stream:
-        process = subprocess.Popen(['zstd', '-q', '-T0', '-19', '-c'], stdin=subprocess.PIPE, stdout=stream)
+        # Level 12 with a 32 MiB long-distance window: -19 took about 7 minutes of
+        # every distribution build for a 1-2% smaller download. The window stays
+        # well inside libzstd's default decoder limit (2^27) and leaves the
+        # installer's memory on 512 MB devices alone.
+        process = subprocess.Popen(['zstd', '-q', '-T0', '-12', '--long=25', '-c'], stdin=subprocess.PIPE, stdout=stream)
         with image.open('rb') as source:
             for start, count in ranges:
                 source.seek(start * BLOCK)
