@@ -1,5 +1,5 @@
-# iPad 2 (Wi-Fi) (K93): identity, kernel and first bring-up results.
-# Work in progress: docs/bring-up/k93.md lists what was run and what is open.
+# iPad 2 (Wi-Fi) (K93): identity, boot and first bring-up results.
+# Work in progress: docs/bring-up/k93.md lists what ran and what is open.
 schema = 1
 kind = "hardware.device"
 
@@ -16,6 +16,8 @@ board = 0x04
 [boot]
 methods = ["ibss-m1n1", "recovery-autogo"]
 entries = ["pico-checkm8", "kdfu"]
+# Booted through recovery-autogo (`--boot autogo`) with the Cascadia loader of
+# cascadia.toml, from a Pico checkm8 DFU entry, in about 12 s to the kernel.
 
 # No kernel section yet (apple-armv7, s5l8940x-k93): orchard requires a firmware
 # recipe for every board it builds, and K93 has none (docs/bring-up/k93.md, Open
@@ -26,37 +28,37 @@ status = "supported"
 tested_by = ["tlconde"]
 
 # States: working, untested, missing, none (features.toml).
-# Results of 2026-12-08: RAM boots of orchard's published apple-armv7 kernel,
-# s5l8940x-k93.dtb and 32-bit m1n1 (nightly-20261208-82f37cb6c114), unchanged,
-# with Omarchy A (armv7h) as root over USB network block device. No firmware
-# recipe exists for K93 yet: Wi-Fi, GPU and camera firmware was copied by hand
-# from the 12H321 restore image (docs/bring-up/k93.md).
+# Results of 2026-12-08 on one unit: orchard's published apple-armv7 kernel and
+# s5l8940x-k93.dtb (nightly-20261208-82f37cb6c114), unchanged, with Omarchy A
+# (armv7h, systemd) as root over a USB network block device. The firmware was
+# copied by hand from the 12H321 restore image, as Project Cascadia's
+# tools/k93-firmware.sh extracts it.
 [features]
-display = "working" # 1024x768 panel, Omarchy A desktop under labwc.
+display = "working" # 1024x768; Omarchy A (labwc, Quickshell) on the apple-sgx output.
 screen_off = "untested"
-backlight = "working" # PMU WLED, brightness 0..2047 set from userspace.
-gpu_desktop = "missing" # apple-sgx bound the SGX543MP2 with 12H321 sgx543.fw copied by hand and a GLES2 probe passed; needs a K93 firmware recipe and the 32-bit SGX Mesa driver (OrchardLinux/mesa#32), as on J2A.
-touch = "untested" # Z2 (apple,z2-multitouch) drove the desktop only after a bootload from userspace; the kernel's Z2 boot was not tried on K93. The touch output must be mapped to the apple-sgx output, not simpledrm's.
-buttons = "untested" # Home and the side switch raised GPIO interrupts; volume keys not checked.
-accelerometer = "working" # LIS331DLH with the tree's -I mount matrix; the screen followed rotation.
+backlight = "working" # PMU WLED, brightness 0..2047.
+gpu_desktop = "working" # apple-sgx with 12H321 sgx543.fw and gl-event.pds: omarchy-gpu-probe passed (renderer PowerVR SGX543MP2), labwc and Quickshell drew through GLES2, and apple-sgx counted 3,497 direct-scanout flips with no copies.
+touch = "working" # apple-z2 with K93.mtprops, booted by Project Cascadia's userspace z2-boot through the driver's /dev/hx-touch before the session starts; drove the desktop and the on-screen keyboard. labwc must map touch to the apple-sgx output, not simpledrm's.
+buttons = "working" # Home raised its GPIO interrupt and ran omarchy-home-button; volume up and down worked (owner report); the side switch reports its position.
+accelerometer = "working" # LIS331DLH; rotation followed the device with ACCEL_MOUNT_MATRIX -I set by a udev rule. The tree's matrix for it is the identity, which turns the screen upside down.
 gyroscope = "untested"
 light_sensor = "untested"
 touch_id = "none"
-storage_read = "missing" # No K93 NAND support yet; untried whether the P105 SFTL reader fits.
+storage_read = "missing" # Not tried; whether the P105 SFTL reader fits K93's NAND is open.
 storage_write = "missing"
-wifi = "working" # BCM4329 on SDIO (brcmfmac) with 12H321 firmware copied by hand; WPA2, DHCP and HTTPS.
+wifi = "working" # BCM4329 on SDIO (brcmfmac) with 12H321 second.bin and second.txt; joined WPA2 from Omarchy A's settings, DHCP, HTTPS pages in Omaweb. The NVRAM needs a macaddr= line, or the firmware never brings wl up.
 bluetooth_input = "untested"
 bluetooth_audio = "untested"
 cellular = "none"
-battery = "working" # HDQ battery reports capacity, voltage, current and status.
-charging = "working" # Charged from a Mac USB port at reduced backlight; at full backlight the battery still drained.
+battery = "working" # Capacity, voltage, current and status.
+charging = "working" # From a Mac USB port: +190 to +451 mA at backlight 1000 of 2047; at full backlight the battery drained (-22 mA).
 charging_control = "untested"
 suspend = "untested"
 resume = "untested"
 usb_serial = "working" # dwc2 gadget, ttyGS0 console.
 usb_network = "working" # CDC NCM on the same gadget: SSH and the network block device root.
 usb_host = "missing"
-audio_output = "untested"
+audio_output = "untested" # PipeWire started; playback not checked.
 audio_input = "untested"
-camera = "missing" # apple-h4isp streamed rear and front with 12H321 H4ISP firmware copied by hand; the picture is upside down in portrait. Needs a firmware recipe, as on P105.
+camera = "working" # apple-h4isp with 12H321 h4isp-firmware.bin: the camera app showed the live picture. The first open takes a few seconds (the ISP loads its firmware), and the picture is upside down in portrait.
 video_decode_hevc = "missing"
