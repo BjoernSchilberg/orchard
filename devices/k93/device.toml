@@ -1,5 +1,5 @@
-# iPad 2 (Wi-Fi) (K93): identity from public sources
-# (tools/catalog/generate). No Orchard bring-up yet; see docs/device-bring-up.md.
+# iPad 2 (Wi-Fi) (K93): identity, kernel and first bring-up results.
+# Work in progress: docs/bring-up/k93.md lists what was run and what is open.
 schema = 1
 kind = "hardware.device"
 
@@ -7,6 +7,7 @@ kind = "hardware.device"
 profile = "k93"
 name = "iPad 2 (Wi-Fi)"
 apple_products = ["iPad2,1"]
+dt_compatible = ["apple,k93ap"]
 
 [match.dfu]
 chip = 0x8940
@@ -15,3 +16,47 @@ board = 0x04
 [boot]
 methods = ["ibss-m1n1", "recovery-autogo"]
 entries = ["pico-checkm8", "kdfu"]
+
+# No kernel section yet (apple-armv7, s5l8940x-k93): orchard requires a firmware
+# recipe for every board it builds, and K93 has none (docs/bring-up/k93.md, Open
+# work). The results below used the published kernel's s5l8940x-k93.dtb.
+
+[support]
+status = "supported"
+tested_by = ["tlconde"]
+
+# States: working, untested, missing, none (features.toml).
+# Results of 2026-12-08: RAM boots of orchard's published apple-armv7 kernel,
+# s5l8940x-k93.dtb and 32-bit m1n1 (nightly-20261208-82f37cb6c114), unchanged,
+# with Omarchy A (armv7h) as root over USB network block device. No firmware
+# recipe exists for K93 yet: Wi-Fi, GPU and camera firmware was copied by hand
+# from the 12H321 restore image (docs/bring-up/k93.md).
+[features]
+display = "working" # 1024x768 panel, Omarchy A desktop under labwc.
+screen_off = "untested"
+backlight = "working" # PMU WLED, brightness 0..2047 set from userspace.
+gpu_desktop = "missing" # apple-sgx bound the SGX543MP2 with 12H321 sgx543.fw copied by hand and a GLES2 probe passed; needs a K93 firmware recipe and the 32-bit SGX Mesa driver (OrchardLinux/mesa#32), as on J2A.
+touch = "untested" # Z2 (apple,z2-multitouch) drove the desktop only after a bootload from userspace; the kernel's Z2 boot was not tried on K93. The touch output must be mapped to the apple-sgx output, not simpledrm's.
+buttons = "untested" # Home and the side switch raised GPIO interrupts; volume keys not checked.
+accelerometer = "working" # LIS331DLH with the tree's -I mount matrix; the screen followed rotation.
+gyroscope = "untested"
+light_sensor = "untested"
+touch_id = "none"
+storage_read = "missing" # No K93 NAND support yet; untried whether the P105 SFTL reader fits.
+storage_write = "missing"
+wifi = "working" # BCM4329 on SDIO (brcmfmac) with 12H321 firmware copied by hand; WPA2, DHCP and HTTPS.
+bluetooth_input = "untested"
+bluetooth_audio = "untested"
+cellular = "none"
+battery = "working" # HDQ battery reports capacity, voltage, current and status.
+charging = "working" # Charged from a Mac USB port at reduced backlight; at full backlight the battery still drained.
+charging_control = "untested"
+suspend = "untested"
+resume = "untested"
+usb_serial = "working" # dwc2 gadget, ttyGS0 console.
+usb_network = "working" # CDC NCM on the same gadget: SSH and the network block device root.
+usb_host = "missing"
+audio_output = "untested"
+audio_input = "untested"
+camera = "missing" # apple-h4isp streamed rear and front with 12H321 H4ISP firmware copied by hand; the picture is upside down in portrait. Needs a firmware recipe, as on P105.
+video_decode_hevc = "missing"
