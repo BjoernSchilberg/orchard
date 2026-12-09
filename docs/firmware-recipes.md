@@ -151,7 +151,7 @@ The CLI used to do that; it isn't needed for recipes any more.
 | `copy@1` | `input` | the input unchanged |
 | `bluetool-hcd@1` | `input` (BlueTool) | the Bluetooth patchram whose hash is the output's |
 | `trx-add-nvram@1` | `input` (TRX), `nvram` (additional recipe input), `placeholder_mac` (`02:00:00:00:00:00`) | Broadcom USB TRX with stripped/padded NVRAM, the placeholder address, length token and recomputed CRC; existing nonzero NVRAM and embedded device MACs are refused |
-| `nvram-add-macaddr@1` | `input` (a Broadcom text NVRAM), `placeholder_mac` (`02:00:00:00:00:00`) | the NVRAM with `macaddr=02:00:00:00:00:00` added at the end when it has no `macaddr` line, unchanged when it has one (the iPad 2's BCM4329, whose firmware never brings Wi-Fi up without it); needs orchard (tools) later than 0.4.2 |
+| `nvram-add-macaddr@1` | `input` (a Broadcom text NVRAM), `placeholder_mac` (`02:00:00:00:00:00`) | the NVRAM with `macaddr=02:00:00:00:00:00` added at the end when it has no `macaddr` line, unchanged when it has one (the iPad 2's BCM4329, whose firmware never brings Wi-Fi up without it); needs orchard (tools) 0.4.3 or later |
 | `sgx543-from-kernelcache@1` | `input` (32-bit Mach-O), `build` | Cascadia's 64-byte `SGX543FW` header plus IMGSGX543 `__data` and `__const`; the output hash pins all bytes and addresses |
 | `smartio-from-kernelcache@1` | `input` (kernelcache) | SmartIO coprocessor firmware |
 | `smartio-from-kernelcache@2` | `input` (kernelcache), `kext` (the SmartIO kext's bundle id, e.g. `com.apple.driver.AppleS8000SmartIO`, `com.apple.driver.AppleT8015SmartIO`) | SmartIO coprocessor firmware from the named kext, for chips whose kext isn't `@1`'s |
