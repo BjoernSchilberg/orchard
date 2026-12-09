@@ -25,8 +25,8 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 KEYS = 'component-keys.json'
 SUMS = 'SHA256SUMS'
-# The rolling pointer to the newest nightly, and where builds are published.
-TAG = 'nightly'
+# The pointer to the newest dev build, and where builds are published.
+TAG = 'dev'
 RELEASES = 'https://github.com/OrchardLinux/orchard/releases/download'
 # m1n1's published files, all from its one build.
 M1N1_FILES = ['m1n1.bin', 'm1n1-idevice.macho', 'monitor-stub.macho', 'm1n1-armv7.macho']

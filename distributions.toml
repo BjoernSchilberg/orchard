@@ -4,7 +4,7 @@
 # a new app. A system is listed here by its repository's GitHub releases:
 #   stable  its latest release: releases/latest/download/index.toml
 #   edge    its newest build of main (also accepted as `dev`): the release
-#           `nightly`'s latest.json names it, and that release carries index.toml
+#           `dev`'s latest.json names it, and that release carries index.toml
 # Every system has at least one channel (else it couldn't be installed); the
 # first is the one the app starts with. Each channel names the orchard its
 # devices get and keep following (kernel, boot files, board data): `dev`,

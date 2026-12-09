@@ -7,7 +7,7 @@ BASE is a checkout of the commit the pull request merges into. A platform
 counts as changed when its source key (ci/keys.py: upstream pin,
 series, patches, config, toolchain recipes, producer) or one of the build
 scripts the key leaves out (ci/reuse_kernel.py GUARDED) differs between BASE
-and this checkout: exactly what would stop the nightly's kernel from being
+and this checkout: exactly what would stop the dev build's kernel from being
 reused. Each side's key comes from that side's own code, so a changed key
 recipe counts too; a platform BASE cannot describe (a new one) counts as
 changed.

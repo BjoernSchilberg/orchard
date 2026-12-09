@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""Take a platform's kernel from the newest nightly when nothing that decides it changed.
+"""Take a platform's kernel from the newest dev build when nothing that decides it changed.
 
   ci/reuse_kernel.py PLATFORM --output DIRECTORY [--rebuild]
 
-A kernel job asks this before it installs a compiler. The nightly's kernel is
+A kernel job asks this before it installs a compiler. The dev build's kernel is
 taken when both hold:
 
 - the platform's source key (ci/keys.py: upstream pin, series, patches,
-  config, toolchain recipes) equals the one the nightly published in
+  config, toolchain recipes) equals the one the dev build published in
   component-keys.json, and
 - the build scripts the key leaves out (GUARDED) are the same files as in the
-  nightly's orchard-source.tar.gz.
+  dev build's orchard-source.tar.gz.
 
 Then DIRECTORY gets kernel-components-PLATFORM.tar.gz (the kernel directory and
-its toolchain lock, taken out of the nightly's PLATFORM-components.tar.gz) and
-kernel-source-PLATFORM.tar.gz (the nightly's file, unchanged): what the compile
-would have left there. Every download is checked against the nightly's
-SHA256SUMS. Anything else (another key, a changed script, no nightly, no
+its toolchain lock, taken out of the dev build's PLATFORM-components.tar.gz) and
+kernel-source-PLATFORM.tar.gz (the dev build's file, unchanged): what the compile
+would have left there. Every download is checked against the dev build's
+SHA256SUMS. Anything else (another key, a changed script, no dev build, no
 network, a failed check, --rebuild) leaves DIRECTORY alone and the job compiles.
 
 Prints the decision and, in GitHub Actions, sets the step outputs `key` (the
-platform's source key) and `reused` (the nightly's name, or empty).
+platform's source key) and `reused` (the dev build's name, or empty).
 """
 import argparse
 import hashlib
@@ -98,7 +98,7 @@ def kernel_artifact(bundle, output):
 
 
 def reuse(platform, output, *, root=ROOT, releases=None):
-    """The nightly's name when its kernel of PLATFORM now lies in OUTPUT; raises ValueError when it can't be used."""
+    """The dev build's name when its kernel of PLATFORM now lies in OUTPUT; raises ValueError when it can't be used."""
     releases = releases or keys.RELEASES
     key = keys.source_key(Path(root), platform)
     try:
@@ -106,7 +106,7 @@ def reuse(platform, output, *, root=ROOT, releases=None):
         sums = keys.sums(keys.fetch(f'{releases}/{tag}/{keys.SUMS}', 1024 * 1024).decode())
         published = keys.fetch(f'{releases}/{tag}/{keys.KEYS}', 1024 * 1024)
     except (OSError, KeyError) as error:
-        raise ValueError(f'no nightly to ask ({error})') from error
+        raise ValueError(f'no dev build to ask ({error})') from error
     if hashlib.sha256(published).hexdigest() != sums.get(keys.KEYS):
         raise ValueError(f'{tag}: {keys.KEYS} does not match its {keys.SUMS}')
     entry = json.loads(published).get('platforms', {}).get(platform) or {}
@@ -139,7 +139,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('platform')
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--rebuild', action='store_true', help='do not ask the nightly; the job compiles')
+    parser.add_argument('--rebuild', action='store_true', help='do not ask the dev build; the job compiles')
     args = parser.parse_args()
     key, tag = keys.source_key(ROOT, args.platform), ''
     try:

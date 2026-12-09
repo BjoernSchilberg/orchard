@@ -44,7 +44,7 @@ recipe is unchanged, so most builds need no Xcode.
 describe every command. It does not look at the current directory for what
 it builds from:
 
-- **`orchard` on PATH** builds from the newest nightly's recipes and board
+- **`orchard` on PATH** builds from the newest dev build's recipes and board
   data, kept in its cache; `orchard data update` fetches the newest, and
   `--data DIR` (or `ORCHARD_DATA`) names a checkout instead.
 - **A checkout's `bin/orchard`** is that command with the checkout as its
@@ -65,7 +65,7 @@ No repository and no per-person setting names a board: many contributors work on
 
 ## Distributions (done)
 
-A distribution has no submodule, no launcher and no root configuration. `orchard` runs the newest nightly, whose components it then takes too; a checkout's `bin/orchard` runs that checkout. Distribution CI tests against orchard `main`; a release build uses one published orchard release whole, its tools and its per-platform component bundles alike (`ORCHARD_REF` overrides the tools). A release's manifest and build receipt record the exact orchard commit (`orchard.hardware.revision()`).
+A distribution has no submodule, no launcher and no root configuration. `orchard` runs the newest dev build, whose components it then takes too; a checkout's `bin/orchard` runs that checkout. Distribution CI tests against orchard `main`; a release build uses one published orchard release whole, its tools and its per-platform component bundles alike (`ORCHARD_REF` overrides the tools). A release's manifest and build receipt record the exact orchard commit (`orchard.hardware.revision()`).
 
 ## Testing an install without a device
 
