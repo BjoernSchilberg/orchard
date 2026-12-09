@@ -27,7 +27,7 @@ recipe = "firmware.json" # Pins this board's public IPSW, the GPU firmware inclu
 
 [support]
 status = "supported"
-tested_by = ["treynaer"] # #409: display, touch, Wi-Fi, USB serial and network, storage; battery and charging 2026-12-01 (OrchardLinux/linux#79)
+tested_by = ["treynaer", "happyeric77"] # #409: display, touch, Wi-Fi, USB serial and network, storage; battery and charging 2026-12-01 (OrchardLinux/linux#79); happyeric77: installed and launched Omarchy A from a Mac with tools 0.4.2, iOS 12.4.8 (tools#204, 2026-12-09)
 
 # States: working, untested, missing, none (features.toml). "untested" means a driver
 # binds in its device tree (tools/catalog/drivers.json), plus the display's boot console.
@@ -43,7 +43,7 @@ gyroscope = "missing"
 light_sensor = "untested" # the N61's CT819 (linux#233), the same in the N56 ADT, described in the shared t7000-6.dtsi
 touch_id = "missing"
 storage_read = "working" # Confirmed on hardware by treynaer (#409)
-storage_write = "working" # Confirmed on hardware by treynaer (#409)
+storage_write = "working" # Confirmed on hardware by treynaer (#409); installed through the split on iOS 12.4.8 with tools 0.4.2, and the install launches (happyeric77, tools#204, 2026-12-09); tools 0.3.21-0.3.23 never reached the helper and launch failed in m1n1 before
 wifi = "working" # BCM4345; confirmed on hardware by treynaer (#409)
 bluetooth_input = "untested" # Patchram follows the Wi-Fi module vendor (MUR/TDK/USI)
 bluetooth_audio = "untested"
