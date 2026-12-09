@@ -26,7 +26,7 @@ class DistributionsTest(unittest.TestCase):
                 names = [c["name"] for c in d["channels"]]
                 self.assertTrue(names)
                 self.assertEqual(len(names), len(set(names)))
-                self.assertTrue(set(names) <= {"stable", "dev"})
+                self.assertTrue(set(names) <= {"stable", "dev", "edge"})
                 for c in d["channels"]:
                     self.assertTrue(set(c) <= {"name", "orchard"})
                     self.assertIn(c.get("orchard", "dev"), {"dev", "latest"})
