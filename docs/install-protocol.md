@@ -61,7 +61,9 @@ without that property, and the 32-bit m1n1 route does not yet publish its live
 ADT as an MTD. In either case, the receiver uses the protected ECID bound into
 this unit's one-boot add-on.
 The host obtains that ECID from the selected DFU unit before it assembles the
-add-on. A malformed or ambiguous readable ADT is refused. If the ADT carries
+add-on. A malformed or ambiguous readable ADT is refused. m1n1 publishes the
+MTD rounded up to a page (16 KiB on arm64), so the tree ends within its last
+16 KiB; what follows the tree there is not read. If the ADT carries
 an ECID, it has to match `install/ecid`. The 64-bit boards always require their
 live ADT identity. An
 identity failure leaves the receiver `failed` with `wrong-device` from the

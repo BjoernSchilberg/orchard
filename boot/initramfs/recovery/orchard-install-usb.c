@@ -937,12 +937,16 @@ static int adt_node(struct adt *a, int depth, int parent_is_root, int *is_root)
     return 0;
 }
 
+/* m1n1 publishes the ADT MTD rounded up to a page (16 KiB on arm64, 4 KiB on the 32-bit
+ * boards), so the tree ends inside the MTD's last page and what follows it is not tree. */
+#define ADT_MTD_PAGE (16u << 10)
+
 /* 1 with an ECID, 0 for a valid tree whose sole chosen node omits it, -1 otherwise. */
 static int adt_ecid(const unsigned char *data, size_t size, uint64_t *ecid)
 {
     struct adt a = {data, size, 0, 100000, 0, 0, 0};
     int root = 0;
-    if (size < 8 || size > 16u << 20 || adt_node(&a, 0, 0, &root) || a.position != size ||
+    if (size < 8 || size > 16u << 20 || adt_node(&a, 0, 0, &root) || size - a.position >= ADT_MTD_PAGE ||
         !root || a.chosen != 1 ||
         a.found > 1 || (a.found && !a.ecid))
         return -1;

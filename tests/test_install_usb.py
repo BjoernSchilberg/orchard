@@ -567,6 +567,44 @@ class WrongDevice(Receiver):
         self.refused(self.link.request(INSPECT), 'wrong-device')
 
 
+def page_rounded(tree):
+    """The live ADT as m1n1 publishes it on arm64: an MTD rounded up to 16 KiB, with whatever
+    follows the tree in memory after it."""
+    return tree + b'\xa5' * (-len(tree) % (16 << 10))
+
+
+class PageRoundedAdt(Receiver):
+    """orchard#700 refused every arm64 device: the tree never fills m1n1's page-rounded MTD."""
+
+    def device_adt(self):
+        return page_rounded(adt(self.ecid))
+
+    def test_a_64_bit_device_is_identified_from_its_page_rounded_adt(self):
+        info = self.ok(self.link.request(INFO))
+        self.assertEqual((info['phase'], info['ecid']), ('ready', f'{ECID:x}'), info.get('error'))
+        self.ok(self.link.request(INSPECT))
+
+
+class PageRoundedAdtOfAnotherDevice(Receiver):
+    ecid = 0x999
+
+    def device_adt(self):
+        return page_rounded(adt(self.ecid))
+
+    def test_another_devices_add_on_is_still_refused(self):
+        info = self.ok(self.link.request(INFO))
+        self.assertEqual((info['phase'], info['ecid'], info['error']['code']), ('failed', '999', 'wrong-device'))
+
+
+class AdtFollowedByMoreThanAPage(Receiver):
+    def device_adt(self):
+        return adt(self.ecid) + bytes(16 << 10)
+
+    def test_more_than_the_page_rounding_after_the_tree_is_refused(self):
+        info = self.ok(self.link.request(INFO))
+        self.assertEqual((info['phase'], info['error']['code']), ('failed', 'wrong-device'))
+
+
 class P105AdtWithoutEcid(Receiver):
     compatible = b'apple,p105ap\0apple,s5l8942x\0'
     defines = ('-DARM32=1',)
