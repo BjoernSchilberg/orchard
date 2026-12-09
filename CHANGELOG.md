@@ -13,6 +13,10 @@ is missing or empty.
 
 ### Devices
 
+- iPhone 6 and 6 Plus, iPad mini 4 and iPad Air 2 (A8, A8X): the cameras
+  start again. Since the kernel of 2026-12-08 they failed to start on every
+  open. Tested on an iPad mini 4 (vrazdalovschi); reported on an iPhone 6
+  (tcballard).
 - iPhone 8 Plus (D211, D21): the rear, telephoto and front cameras work,
   with Apple's tuning for each sensor, and video is recorded through the
   phone's own H.264/HEVC encoder: 1080p at 30 and 60 frames a second and
