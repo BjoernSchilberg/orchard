@@ -6,6 +6,7 @@ kind = "hardware.device"
 profile = "j72b"
 name = "iPad 6 (Cellular)"
 apple_products = ["iPad7,6"]
+model_numbers = ["A1954"]
 dt_compatible = ["apple,j72b"]
 
 # BDID: ApBoardID/ApChipID of the j72bap identities in the 21H461 (iPadOS 17.7.11) BuildManifest.plist;

@@ -7,6 +7,8 @@ kind = "hardware.device"
 profile = "n49"
 name = "iPhone 5c (Global)"
 apple_products = ["iPhone5,4"]
+# Apple's page gives one list for the iPhone 5c and does not tell N48 (iPhone5,3) and N49 (iPhone5,4) apart: each lists all of them.
+model_numbers = ["A1456", "A1507", "A1516", "A1529", "A1532"]
 
 [match.dfu]
 chip = 0x8950

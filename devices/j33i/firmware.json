@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "device": "AppleTV3,2",
+  "ipsw": {
+    "version": "8.4.4",
+    "build": "12H1006",
+    "url": "https://updates.cdn-apple.com/2022/ios/002-77717-20220309-806B4BF8-FF71-4485-9BB8-3E2D10E3D1D8/AppleTV3,2_8.4.3_12H1006_Restore.ipsw",
+    "bytes": 919031531,
+    "sha256": "f99255580f3fff81932a91f62c1f82a04d432b1b32a43f9350f068d2568a4961"
+  },
+  "inputs": {
+    "DeviceTree.img3": {
+      "ipsw": {
+        "zip": "Firmware/all_flash/all_flash.j33iap.production/DeviceTree.j33iap.img3"
+      },
+      "sha256": "058474f5a136eaccd67feaaab20fe2dec2b5d217f8270eb7c32940a75671e145"
+    }
+  },
+  "outputs": []
+}

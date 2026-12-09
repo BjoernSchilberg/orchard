@@ -7,6 +7,8 @@ kind = "hardware.device"
 profile = "j87"
 name = "iPad mini 2 (China)"
 apple_products = ["iPad4,6"]
+# Apple's page lists A1491 as the iPad mini 2 Wi-Fi + Cellular (TD-LTE), released early 2014: the China model.
+model_numbers = ["A1491"]
 dt_compatible = ["apple,j87"]
 
 [match.dfu]

@@ -13,6 +13,15 @@ is missing or empty.
 
 ### Devices
 
+- Apple TV: the catalog knows every Apple TV with an A5 to A13 chip. The
+  Apple TV HD (J42d) gets a build (its device tree is in the kernel; nobody
+  has booted it yet), and the Apple TV (3rd generation) and its Rev A (J33,
+  J33i) and the Apple TV 4K (2nd generation) (J305) are recognised in DFU
+  mode, with their identity from Apple's restore images and updates.
+- Every board lists Apple's model numbers (the A-number on the back, such
+  as A1600 for the iPad mini 3 Wi-Fi + Cellular), on its device page and in
+  the catalog the website reads, so an owner can find their device by the
+  number on its case.
 - iPad Pro 9.7 and 12.9 (A9X): an alarm or timer wakes the iPad from
   sleep, not only the Power button. Tested on a 9.7-inch iPad Pro (Dan
   Vang).

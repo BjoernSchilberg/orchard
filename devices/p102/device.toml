@@ -6,6 +6,8 @@ kind = "hardware.device"
 profile = "p102"
 name = "iPad 4 (GSM)"
 apple_products = ["iPad3,5"]
+# Apple's page: A1459 is the Wi-Fi + Cellular iPad (4th generation), A1460 the multimode (MM) one, the Global board P103.
+model_numbers = ["A1459"]
 dt_compatible = ["apple,p102ap"]
 
 [match.dfu]

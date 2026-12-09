@@ -7,6 +7,7 @@ kind = "hardware.device"
 profile = "n841"
 name = "iPhone XR"
 apple_products = ["iPhone11,8"]
+model_numbers = ["A1984", "A2105", "A2106", "A2107", "A2108"]
 dt_compatible = ["apple,n841"]
 
 [match.dfu]

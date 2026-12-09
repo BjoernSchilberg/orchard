@@ -7,6 +7,8 @@ kind = "hardware.device"
 profile = "d22"
 name = "iPhone X (Global)"
 apple_products = ["iPhone10,3"]
+# Apple's page gives one list for the iPhone X and does not tell D22 (iPhone10,3) and D221 (iPhone10,6) apart: each lists all of them.
+model_numbers = ["A1865", "A1901", "A1902"]
 dt_compatible = ["apple,d22"]
 
 [match.dfu]

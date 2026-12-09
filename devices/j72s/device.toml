@@ -9,6 +9,8 @@ profile = "j72s"
 name = "iPad 5 (Cellular, Samsung)"
 short_name = "iPad 5 (Cellular)"
 apple_products = ["iPad6,12"]
+# Apple's page gives one list for the Wi-Fi + Cellular iPad (5th generation) and does not tell the Samsung (J72s) and TSMC (J72t) boards apart: each lists all of them.
+model_numbers = ["A1823"]
 dt_compatible = ["apple,j72s"]
 
 # BDID: ApChipID/ApBoardID of the j72sap identities in the 20H350 (iPadOS 16.7.10) BuildManifest.plist.

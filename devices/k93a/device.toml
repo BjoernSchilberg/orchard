@@ -7,6 +7,8 @@ kind = "hardware.device"
 profile = "k93a"
 name = "iPad 2 (Mid 2012)"
 apple_products = ["iPad2,4"]
+# Apple's page gives A1395 for every Wi-Fi iPad 2 and does not tell K93 (iPad2,1) and K93a (iPad2,4) apart.
+model_numbers = ["A1395"]
 
 [match.dfu]
 chip = 0x8942

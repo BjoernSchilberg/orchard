@@ -7,6 +7,8 @@ kind = "hardware.device"
 profile = "j73"
 name = "iPad Air (China)"
 apple_products = ["iPad4,3"]
+# Apple's page lists A1476 as the iPad Air Wi-Fi + Cellular (TD-LTE), released early 2014: the China model.
+model_numbers = ["A1476"]
 dt_compatible = ["apple,j73"]
 
 [match.dfu]

@@ -7,6 +7,7 @@ kind = "hardware.device"
 profile = "j207"
 name = "iPad Pro (10.5-inch, Wi-Fi)"
 apple_products = ["iPad7,3"]
+model_numbers = ["A1701"]
 dt_compatible = ["apple,j207"]
 
 [match.dfu]

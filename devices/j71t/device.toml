@@ -7,6 +7,8 @@ kind = "hardware.device"
 profile = "j71t"
 name = "iPad 5 (Wi-Fi)"
 apple_products = ["iPad6,11"]
+# Apple's page gives one list for the Wi-Fi iPad (5th generation) and does not tell the Samsung (J71s) and TSMC (J71t) boards apart: each lists all of them.
+model_numbers = ["A1822"]
 dt_compatible = ["apple,j71t"]
 
 # BDID: ApChipID/ApBoardID of the j71tap identities in the 20H350 (iPadOS 16.7.10) BuildManifest.plist.

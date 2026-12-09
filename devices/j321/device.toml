@@ -7,6 +7,8 @@ kind = "hardware.device"
 profile = "j321"
 name = "iPad Pro 3 (12.9-inch, Cellular)"
 apple_products = ["iPad8,7"]
+# Apple's page gives one list for the Wi-Fi + Cellular iPad Pro 12.9-inch (3rd generation) and does not tell J321 (iPad8,7) and the 1 TB J321x (iPad8,8) apart: each lists all of them.
+model_numbers = ["A2014", "A1895", "A1983"]
 
 [match.dfu]
 chip = 0x8027

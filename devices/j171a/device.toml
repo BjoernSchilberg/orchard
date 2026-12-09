@@ -7,6 +7,7 @@ kind = "hardware.device"
 profile = "j171a"
 name = "iPad 8 (Wi-Fi)"
 apple_products = ["iPad11,6"]
+model_numbers = ["A2270"]
 dt_compatible = ["apple,j171a"]
 
 [match.dfu]

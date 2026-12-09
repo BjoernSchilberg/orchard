@@ -7,6 +7,8 @@ kind = "hardware.device"
 profile = "d331"
 name = "iPhone XS Max (China)"
 apple_products = ["iPhone11,4"]
+# Apple's page gives one list for the iPhone XS Max and does not tell D331 (iPhone11,4) and D331p (iPhone11,6) apart: each lists all of them.
+model_numbers = ["A1921", "A2101", "A2102", "A2103", "A2104"]
 dt_compatible = ["apple,d331"]
 
 [match.dfu]

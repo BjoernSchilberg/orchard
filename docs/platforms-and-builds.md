@@ -288,6 +288,12 @@ separately from the CLI's own code, so a data change needs no CLI update:
   it is merged. `ORCHARD_DATA=DIR` selects a directory with any orchard.
 - A build reads its own checkout's data, because it has to match that checkout's kernel.
 - `platforms/` isn't in the catalog: it is the kernel's build recipe, read by builds.
+- Each board's `devices/BOARD/device.toml` names its Apple model numbers (the
+  A-number on the back cover) in `[device] model_numbers`, next to
+  `apple_products`, from Apple's "Identify your iPhone/iPad/iPod/Apple TV model"
+  pages (`schemas/v1/device.schema.json` cites them). The website reads them from
+  the catalog archive like every other field; the device pages in `docs/devices/`
+  show them.
 
 The schema is the only contract. Additions stay in `catalog-v1`; a breaking change
 publishes `catalog-v2`, and older CLIs keep what they understand. New boot methods

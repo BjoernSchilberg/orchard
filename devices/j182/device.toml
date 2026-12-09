@@ -7,6 +7,7 @@ kind = "hardware.device"
 profile = "j182"
 name = "iPad (Cellular, 9th generation)"
 apple_products = ["iPad12,2"]
+model_numbers = ["A2604", "A2603", "A2605"]
 dt_compatible = ["apple,j182"]
 
 [match.dfu]

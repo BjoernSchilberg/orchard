@@ -7,6 +7,8 @@ kind = "hardware.device"
 profile = "j87m"
 name = "iPad mini 3 (China)"
 apple_products = ["iPad4,9"]
+# Apple's page gives one Wi-Fi + Cellular number for the iPad mini 3 and does not tell J86m (iPad4,8) and J87m (iPad4,9) apart.
+model_numbers = ["A1600"]
 dt_compatible = ["apple,j87m"]
 
 [match.dfu]

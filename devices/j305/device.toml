@@ -1,0 +1,57 @@
+# Apple TV 4K (2nd generation) (J305): identity from Apple's data. api.ipsw.me
+# does not list it and Apple publishes no restore IPSW for it, only OTA
+# updates: chip and board from the BuildManifest (AssetData/boot/) of the
+# tvOS 27.2.1 (24K157) full OTA that Apple's update server (gdmf.apple.com)
+# lists for AppleTV11,1 / J305AP (ApChipID 0x8020, ApBoardID 0x08,
+# DeviceClass j305ap). Apple's tech specs
+# (https://support.apple.com/en-us/111922) give an A12 Bionic, HDMI 2.1,
+# Gigabit Ethernet, Wi-Fi 6 and Bluetooth 5.0, and no USB port.
+# OrchardLinux/linux has no device tree for it, so Orchard does not build for
+# it yet; no boot method has been tried (issue #705).
+schema = 1
+kind = "hardware.device"
+
+[device]
+profile = "j305"
+name = "Apple TV 4K (2nd generation)"
+apple_products = ["AppleTV11,1"]
+model_numbers = ["A2169"]
+
+[match.dfu]
+chip = 0x8020
+board = 0x08
+
+[firmware]
+recipe = "firmware.json" # Pins the tvOS 27.2.1 (24K157) full OTA like an IPSW (Apple publishes no IPSW for this board; sha256 from Apple's update server); converts nothing until bring-up needs it.
+
+# States: working, untested, missing, none (features.toml). No device tree, so no
+# driver binds: what the box has is "missing", what it lacks "none".
+[features]
+display = "missing" # HDMI; no device tree for this board yet
+screen_off = "missing"
+backlight = "none"
+gpu_desktop = "missing"
+touch = "none"
+buttons = "none" # no button on the box; the remote talks to it over IR or Bluetooth
+accelerometer = "none"
+gyroscope = "none"
+light_sensor = "none"
+touch_id = "none"
+storage_read = "missing"
+storage_write = "missing"
+wifi = "missing"
+bluetooth_input = "missing"
+bluetooth_audio = "missing"
+cellular = "none"
+battery = "none"
+charging = "none"
+charging_control = "none"
+suspend = "missing"
+resume = "missing"
+usb_serial = "missing" # Apple lists no USB port
+usb_network = "missing"
+usb_host = "missing"
+audio_output = "missing"
+audio_input = "none"
+camera = "none"
+video_decode_hevc = "missing"

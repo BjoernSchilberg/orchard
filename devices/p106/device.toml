@@ -7,6 +7,8 @@ kind = "hardware.device"
 profile = "p106"
 name = "iPad mini (GSM)"
 apple_products = ["iPad2,6"]
+# Apple's page: A1454 is the Wi-Fi + Cellular iPad mini, A1455 the multimode (MM) one, the Global board P107.
+model_numbers = ["A1454"]
 
 [match.dfu]
 chip = 0x8942

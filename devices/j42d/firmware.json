@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "device": "AppleTV5,3",
+  "ipsw": {
+    "version": "26.6.1",
+    "build": "23L781",
+    "url": "https://updates.cdn-apple.com/2026SummerFCS/fullrestores/142-23175/686B5890-EE38-4DFD-9A0D-6848A994D337/AppleTV5,3_26.6.1_23L781_Restore.ipsw",
+    "bytes": 5269474064,
+    "sha256": "08bb7001565746699636a00c73ae35c0cba7536a15bafc01c900de26048d77c1"
+  },
+  "inputs": {
+    "DeviceTree.im4p": {
+      "ipsw": {
+        "zip": "Firmware/all_flash/DeviceTree.j42dap.im4p"
+      },
+      "sha256": "185c59f2354dac06b158ace8ea34ebfe5db1a0c2535347be90ccfefb83e4e256"
+    }
+  },
+  "outputs": []
+}

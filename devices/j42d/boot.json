@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "device": "AppleTV5,3",
+  "firmware": [
+    {
+      "ipsw": {
+        "version": "26.6.1",
+        "build": "23L781",
+        "url": "https://updates.cdn-apple.com/2026SummerFCS/fullrestores/142-23175/686B5890-EE38-4DFD-9A0D-6848A994D337/AppleTV5,3_26.6.1_23L781_Restore.ipsw",
+        "bytes": 5269474064,
+        "sha256": "08bb7001565746699636a00c73ae35c0cba7536a15bafc01c900de26048d77c1"
+      },
+      "selected_by": "firmware-recipe",
+      "inputs": {
+        "BuildManifest.plist": {
+          "ipsw": {
+            "zip": "BuildManifest.plist"
+          },
+          "sha256": "d5645c77e480a3393bd5a6b286f8de6864037ffa43450c541402807678023967"
+        },
+        "iBSS": {
+          "ipsw": {
+            "zip": "Firmware/dfu/iBSS.j42d.RELEASE.im4p"
+          },
+          "sha256": "ee58dcdf6a798dc7988ef5842a2854f7c106497ff8424e798904537ba2c6783a"
+        },
+        "iBEC": {
+          "ipsw": {
+            "zip": "Firmware/dfu/iBEC.j42d.RELEASE.im4p"
+          },
+          "sha256": "0f487167354a4f2c67ef38733c761b769ad4923436aa3a2feb73da239441c7e3"
+        },
+        "DeviceTree": {
+          "ipsw": {
+            "zip": "Firmware/all_flash/DeviceTree.j42dap.im4p"
+          },
+          "sha256": "185c59f2354dac06b158ace8ea34ebfe5db1a0c2535347be90ccfefb83e4e256"
+        }
+      }
+    }
+  ],
+  "methods": {}
+}

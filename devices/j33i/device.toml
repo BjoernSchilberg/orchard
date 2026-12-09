@@ -1,0 +1,60 @@
+# Apple TV (3rd generation) Rev A (J33i): identity from public sources. Chip and
+# board from api.ipsw.me and the BuildManifest of the 12H1006 IPSW (ApChipID
+# 0x8947, ApBoardID 0x00, DeviceClass j33iap; ProductVersion 8.4.4, which
+# api.ipsw.me lists as 8.4.7); the chip is the S5L8947X, not the J33's
+# S5L8942X. Apple's tech specs (https://support.apple.com/en-us/112429) give a
+# single-core A5, HDMI, Ethernet, Wi-Fi, Bluetooth, optical audio and a
+# micro-USB service port. OrchardLinux/linux has no device tree for it, so
+# Orchard does not build for it yet; no boot has been tried.
+schema = 1
+kind = "hardware.device"
+
+[device]
+profile = "j33i"
+name = "Apple TV (3rd generation, Rev A)"
+apple_products = ["AppleTV3,2"]
+# Apple's page: "A1427 or A1469 for Rev A"; this board, AppleTV3,2, is the Rev A.
+model_numbers = ["A1469"]
+
+[match.dfu]
+chip = 0x8947
+board = 0x00
+
+[boot]
+methods = ["ibss-m1n1"] # the 32-bit route of every A5 (routes.toml); not tried on this board
+entries = ["pico-checkm8", "kdfu"]
+
+[firmware]
+recipe = "firmware.json" # Pins the newest public IPSW (12H1006); converts nothing until bring-up needs it.
+
+# States: working, untested, missing, none (features.toml). No device tree, so no
+# driver binds: what the box has is "missing", what it lacks "none".
+[features]
+display = "missing" # HDMI; no device tree for this board yet
+screen_off = "missing"
+backlight = "none"
+gpu_desktop = "missing"
+touch = "none"
+buttons = "none" # no button on the box; the remote talks to it over IR or Bluetooth
+accelerometer = "none"
+gyroscope = "none"
+light_sensor = "none"
+touch_id = "none"
+storage_read = "missing"
+storage_write = "missing"
+wifi = "missing"
+bluetooth_input = "missing"
+bluetooth_audio = "missing"
+cellular = "none"
+battery = "none"
+charging = "none"
+charging_control = "none"
+suspend = "missing"
+resume = "missing"
+usb_serial = "missing"
+usb_network = "missing"
+usb_host = "missing"
+audio_output = "missing"
+audio_input = "none"
+camera = "none"
+video_decode_hevc = "missing"

@@ -7,6 +7,7 @@ kind = "hardware.device"
 profile = "j99a"
 name = "iPad Pro 12.9-inch (Cellular)"
 apple_products = ["iPad6,8"]
+model_numbers = ["A1652"]
 dt_compatible = ["apple,j99a"]
 
 [match.dfu]

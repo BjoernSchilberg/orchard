@@ -7,6 +7,8 @@ kind = "hardware.device"
 profile = "j317x"
 name = "iPad Pro 3 (11-inch, Wi-Fi, 1TB Model)"
 apple_products = ["iPad8,2"]
+# Apple's page gives one list for the Wi-Fi iPad Pro 11-inch (2018) and does not tell J317 (iPad8,1) and the 1 TB J317x (iPad8,2) apart: each lists all of them.
+model_numbers = ["A1980"]
 
 [match.dfu]
 chip = 0x8027

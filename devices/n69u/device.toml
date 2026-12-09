@@ -8,6 +8,8 @@ profile = "n69u"
 name = "iPhone SE (S8000)"
 short_name = "iPhone SE"
 apple_products = ["iPhone8,4"]
+# Apple's page gives one list for the iPhone SE (1st generation) and does not tell the TSMC (N69) and Samsung (N69u) boards apart: each lists all of them.
+model_numbers = ["A1723", "A1662", "A1724"]
 dt_compatible = ["apple,n69u"]
 
 [match.dfu]

@@ -1,0 +1,68 @@
+# Apple TV HD (J42d): identity from public sources. Chip and board from
+# api.ipsw.me and the BuildManifest of the tvOS 26.6.1 (23L781) IPSW
+# (ApChipID 0x7000, ApBoardID 0x34, DeviceClass j42dap); the A8 from Apple's
+# tech specs (https://support.apple.com/en-us/111928). Its device tree is in
+# OrchardLinux/linux (arm64: dts: apple: t7000-j42d). No J42d has booted
+# Orchard yet.
+schema = 1
+kind = "hardware.device"
+
+[device]
+profile = "j42d"
+name = "Apple TV HD"
+apple_products = ["AppleTV5,3"]
+model_numbers = ["A1625"]
+dt_compatible = ["apple,j42d"]
+
+[match.dfu]
+chip = 0x7000
+board = 0x34
+
+[boot]
+methods = ["checkm8-pongo"] # palera1n's device list (README, Device Support) has the Apple TV HD; its USB is the USB-C service port on the back.
+
+[kernel]
+platform = "apple-4k"
+dtb = "t7000-j42d" # arch/arm64/boot/dts/apple/<dtb>.dtb
+
+[firmware]
+recipe = "firmware.json" # Pins this board's public IPSW; converts nothing until bring-up needs it.
+
+[support]
+status = "supported"
+
+# States: working, untested, missing, none (features.toml). Nothing here has run on
+# this board with Orchard: "untested" means a driver binds in its device tree
+# (t7000-j42d, read from the 7.3.0-rc1 apple-4k kernel: tools/catalog/drivers.json)
+# or, for the display and sleep, what the J105a has. The box has HDMI, Ethernet,
+# Wi-Fi, Bluetooth and a USB-C service port (Apple's tech specs); Ethernet has no
+# feature key.
+[features]
+display = "untested" # boot framebuffer (simpledrm) on HDMI, filled in by the loader
+screen_off = "missing"
+backlight = "none"
+gpu_desktop = "missing" # the A8 GPU driver runs on the J96; this device tree does not enable the GPU yet
+touch = "none"
+buttons = "none" # the Siri Remote talks to tvOS over Bluetooth and IR; no button on the box
+accelerometer = "none"
+gyroscope = "none"
+light_sensor = "none"
+touch_id = "none"
+storage_read = "untested" # ANS1 (asp), shared A8 file
+storage_write = "untested"
+wifi = "missing" # no Wi-Fi node in its device tree yet
+bluetooth_input = "missing"
+bluetooth_audio = "missing"
+cellular = "none"
+battery = "none"
+charging = "none"
+charging_control = "none"
+suspend = "untested"
+resume = "untested"
+usb_serial = "untested" # dwc2 gadget on the USB-C service port
+usb_network = "untested"
+usb_host = "missing"
+audio_output = "missing" # sound goes out over HDMI; no HDMI audio driver yet
+audio_input = "none"
+camera = "none"
+video_decode_hevc = "missing"

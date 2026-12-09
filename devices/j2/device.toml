@@ -10,6 +10,8 @@ kind = "hardware.device"
 profile = "j2"
 name = "iPad 3 (CDMA)"
 apple_products = ["iPad3,2"]
+# Apple's page lists A1403 as the Wi-Fi + Cellular (VZ) iPad (3rd generation): the Verizon, CDMA model.
+model_numbers = ["A1403"]
 dt_compatible = ["apple,j2ap"]
 
 [match.dfu]
