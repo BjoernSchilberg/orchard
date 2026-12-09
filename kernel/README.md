@@ -21,11 +21,27 @@ NAME` prints the checked descriptor of a platform or device.
 
 ## Taking a newer kernel
 
-`tools/kernel-tree/take` moves a lock to its branch's head (or to a commit you
-name) and writes the platform configs again from the tree's defconfigs. Commit
-the result in the pull request that needs the new kernel, and say in the
-message what the kernel gained, not that a line moved. Nothing else names the
-commit: cache keys, CI, the nightly and a release follow the lock.
+Nobody takes a kernel by hand: every build in CI, a pull request's, a dev
+build and a release alike, builds the newest commit of its platform's branch
+(`ci/follow_mains.py` writes it into the locks at the start of the run), and
+the dev build's `dev.json` and a release's `release.json` record which. A
+merged kernel change so reaches the next dev build, and the next release,
+without an orchard pull request. The published `orchard-source.tar.gz`
+carries the locks as built.
+
+The committed locks name the commit a checkout's own `bin/orchard build`
+builds. `tools/kernel-tree/take` moves them to the branch heads (or to a
+commit you name) and writes the platform configs again from the tree's
+defconfigs: run it to build a newer kernel from a checkout, or when the
+kernel changes a defconfig (below).
+
+**A kernel change that changes a defconfig needs an orchard pull request
+too.** The build refuses a config copy that is not what the commit's
+defconfig gives, so from the merge of such a kernel change on, every CI build
+fails until orchard's copy follows: run `tools/kernel-tree/take` and land its
+diff in an orchard pull request right after the kernel pull request merges
+(that pull request's own build already builds the new kernel commit). Say in
+its message which options change and why.
 
 `kernel/configs/<platform>/config` is the expanded copy of the tree's
 `arch/<arch>/configs/<defconfig>`. They are one config and the tree's is the

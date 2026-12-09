@@ -84,9 +84,10 @@ is yours to fix. Don't compare against main.
 ## Kernel and m1n1 changes
 
 - m1n1: OrchardLinux/m1n1 is the source. Work on a branch there, open the
-  pull request there, and never add m1n1 patch files to orchard. Orchard
-  builds the commit in `boot/m1n1/upstream.lock`; move it in the orchard
-  pull request that needs the new m1n1 (`boot/m1n1/README.md`).
+  pull request there, and never add m1n1 patch files to orchard. Every CI
+  build of orchard, dev builds and releases alike, builds m1n1 `main` as it
+  is: a merged m1n1 change needs no orchard pull request
+  (`boot/m1n1/README.md`).
 - Kernel: OrchardLinux/linux is the source (`main` for arm64, `armv7` for
   the 32-bit boards). Work on a branch there in a worktree under
   `~/projects/OrchardLinux/trees/` (a case-sensitive volume), as ordinary
@@ -118,9 +119,11 @@ is yours to fix. Don't compare against main.
   OrchardLinux/m1n1: no force-push, no rebase of what is merged. The
   branches are protected against it. A new base under the series is added
   on top with `tools/kernel-tree/replay`.
-- Orchard builds the kernel commit its lock names. When orchard needs a
-  merged kernel change, `tools/kernel-tree/take` moves the lock and rewrites
-  the config copies; commit that in the orchard pull request that needs it
+- Every CI build of orchard, dev builds and releases alike, builds linux
+  `main` and `armv7` as they are: a merged kernel change needs no orchard
+  pull request and nobody takes the lock by hand. Only a kernel change that
+  changes a defconfig does: run `tools/kernel-tree/take` and land the
+  rewritten config copies in orchard right after it merges
   (`kernel/README.md`).
 
 ## Distributions

@@ -1,4 +1,4 @@
-"""Dev builds build linux and m1n1 from their mains, the same commits in every job."""
+"""Dev builds and releases build linux and m1n1 from their mains, the same commits in every job."""
 import importlib.util
 from pathlib import Path
 import re
@@ -83,6 +83,42 @@ class FollowMains(unittest.TestCase):
         self.assertIn("--prerelease", dev)
         self.assertIn(".[5:]", dev)
         self.assertIn("repos/OrchardLinux/packages/dispatches -f event_type=source-updated", dev)
+
+    def test_a_release_follows_the_mains_like_a_dev_build(self):
+        # Nobody moves a lock by hand for a release: the run that releases
+        # resolves and writes the mains as every dev build does, whatever the event.
+        workflow = (ROOT / '.github/workflows/build.yml').read_text()
+        changed = job(workflow, 'changed')
+        mains = changed[changed.index('- id: mains'):]
+        mains = mains[:mains.index('\n  native-smoke:') if '\n  native-smoke:' in mains else len(mains)]
+        self.assertNotIn('if:', mains.split('run:')[0])
+        for name in ('kernel', 'tools', 'assets'):
+            body = job(workflow, name)
+            step = body[body.index('- name: Build from the mains of linux and m1n1'):]
+            step = step[:step.index('follow_mains.py write')]
+            for word in ('release', 'tag', 'dev'):
+                self.assertNotIn(word, step.lower().replace('build from the mains', ''), name)
+
+    def test_a_release_records_the_commits_it_built(self):
+        workflow = (ROOT / '.github/workflows/build.yml').read_text()
+        release = job(workflow, 'release')
+        self.assertIn('MAINS: ${{ needs.changed.outputs.mains }}', release)
+        self.assertIn('assets/release.json', release)
+        self.assertLess(release.index('assets/release.json'), release.index('gh release create'))
+        self.assertIn('Built from orchard', release)
+        # The record is the dev build's (dev.json), under the release's name.
+        dev = job(workflow, 'dev')
+        for record in (release, dev):
+            self.assertIn('"sources": {%s"orchard": "%s"}', record)
+        promote = (ROOT / '.github/workflows/promote.yml').read_text()
+        self.assertIn("'.name = $tag | .build = $build' assets/dev.json > assets/release.json", promote)
+        self.assertLess(promote.index('assets/release.json'), promote.index('gh release create'))
+
+    def test_no_document_tells_a_release_to_move_a_lock_by_hand(self):
+        for document in ('AGENTS.md', 'kernel/README.md', 'boot/m1n1/README.md', 'docs/releases.md', 'docs/ci.md'):
+            text = (ROOT / document).read_text()
+            self.assertNotIn('moves the lock', text, document)
+            self.assertNotIn('a release follow', text, document)
 
 
 if __name__ == '__main__':

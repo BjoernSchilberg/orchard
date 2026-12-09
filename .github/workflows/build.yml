@@ -67,7 +67,8 @@ jobs:
     # build scripts it changes (ci/changed_kernels.py), and publishes nothing.
     # A version releases itself: a push to main whose pyproject.toml version
     # has no v<version> tag yet builds every component and publishes them as
-    # that release (the release job), as a pushed v* tag does.
+    # that release (the release job), as a pushed v* tag does. A release
+    # follows the mains too: it is the same run as that push's dev build.
     runs-on: ubuntu-24.04
     outputs:
       dev: ${{ steps.check.outputs.dev }}
@@ -608,6 +609,8 @@ jobs:
     env:
       GH_REPO: ${{ github.repository }}
       TAG: ${{ needs.changed.outputs.release }}
+      MAINS: ${{ needs.changed.outputs.mains }}
+      RUN_ID: ${{ github.run_id }}
     steps:
       - name: Require every job of this build
         env:
@@ -636,7 +639,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd assets && sha256sum --check --strict SHA256SUMS)
-          (cd source && ci/release-notes "$TAG") > notes.md
+          # Like a dev build, a release is linux and m1n1 as their mains were
+          # (ci/follow_mains.py, the same commits every job of this run built):
+          # release.json records them, as a dev build's dev.json does, and so
+          # do the notes. A push to main that releases is also that dev build.
+          sources=$(for pair in $MAINS; do printf '"%s": "%s", ' "${pair%%=*}" "${pair#*=}"; done)
+          printf '{"schema": 1, "name": "%s", "commit": "%s", "sources": {%s"orchard": "%s"}, "built": "%s", "run_id": %s}' \
+            "$TAG" "$GITHUB_SHA" "$sources" "$GITHUB_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$RUN_ID" | jq . > assets/release.json
+          {
+            (cd source && ci/release-notes "$TAG")
+            printf '\nBuilt from orchard %s, ' "$GITHUB_SHA"
+            jq -r '.sources | to_entries | map(select(.key != "orchard") | "\(.key) \(.value)") | join(", ")' assets/release.json
+          } > notes.md
           if [[ "$GITHUB_REF_TYPE" != tag ]]; then
             # The token's tag starts no further build. A tag pushed by hand
             # meanwhile at another commit is released by that tag's build.

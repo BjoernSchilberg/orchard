@@ -27,8 +27,10 @@ orchard python tools/kernel-tree/take [--linux ../linux] [BRANCH[=COMMIT] ...]
 
 Moves the locks (`kernel/upstream.lock`, `kernel/upstream-armv7.lock`) to the
 branch heads, or to the commits named, and writes
-`kernel/configs/<platform>/config` again from the tree's defconfigs. Commit
-the result with the change that needs it.
+`kernel/configs/<platform>/config` again from the tree's defconfigs. CI builds
+the branch heads without it; it is needed when a kernel change changes a
+defconfig (land the new config copies in orchard right after it merges), or
+to build a newer kernel from a checkout.
 
 ## A new base under the series
 

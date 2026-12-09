@@ -4,6 +4,8 @@ name: Release a dev build
 # SHA256SUMS and its build attestation, and the tag goes on the orchard
 # commit it was built from (dev.json). The notes are the Unreleased section
 # of CHANGELOG.md at that commit. Without `build`, the newest dev build.
+# Its kernel and m1n1 are the commits of linux and m1n1 main that dev build
+# followed (dev.json); release.json records them under the release's name.
 #
 #   gh workflow run promote.yml -f version=0.3.26 [-f build=dev-20261208.1432]
 on:
@@ -70,6 +72,8 @@ jobs:
             printf 'Dev build %s: orchard %s' "$DEV" "$COMMIT"
             jq -r '.sources | to_entries | map(select(.key != "orchard") | "\(.key) \(.value)") | join(", ") | if . == "" then "" else ", " + . end' assets/dev.json
           } > notes.md
+          # release.json: the dev build's record (its linux and m1n1 commits), under the release's name.
+          jq --arg tag "$TAG" --arg build "$DEV" '.name = $tag | .build = $build' assets/dev.json > assets/release.json
           gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$COMMIT" --silent
           timeout 900 gh release create "$TAG" assets/* --verify-tag --latest --title "$TAG" --notes-file notes.md
           echo "Released $TAG from $DEV ($COMMIT)" >> "$GITHUB_STEP_SUMMARY"

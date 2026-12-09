@@ -118,13 +118,14 @@ UI.
   devices.
 - Build your branch with `orchard build … --kernel-tree DIR`.
 - What a board needs beside its kernel (its `devices/<board>/` data, firmware
-  recipe, docs) is a pull request in orchard. When it needs the new kernel, it
-  takes it in the same pull request: `tools/kernel-tree/take`, described in
-  `kernel/README.md`. The kernel pull request merges first.
+  recipe, docs) is a pull request in orchard. Orchard's builds take the
+  merged kernel themselves (`kernel/README.md`); the kernel pull request
+  merges first. Only a defconfig change needs the config copies rewritten in
+  orchard, with `tools/kernel-tree/take`.
 
 m1n1 works the same way: its source is [OrchardLinux/m1n1](https://github.com/OrchardLinux/m1n1),
 and m1n1 work is a pull request there. `boot/m1n1/upstream.lock` names the
-commit orchard builds; see `boot/m1n1/README.md`.
+commit a checkout builds; CI builds m1n1 `main` as it is (see `boot/m1n1/README.md`).
 
 ## Writing kernel commits
 
@@ -156,7 +157,8 @@ why. That covers options you turn off too, and options you switch from module
 only about the page size.
 
 `kernel/configs/<platform>/config` in orchard is the expanded copy;
-`tools/kernel-tree/take` writes it when orchard takes the kernel commit.
+`tools/kernel-tree/take` writes it again; land that in an orchard pull request
+right after a kernel change to a defconfig merges, or every orchard build fails.
 
 ## Bring-up material
 

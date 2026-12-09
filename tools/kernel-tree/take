@@ -11,6 +11,10 @@ again from the defconfig that commit has (`make <defconfig>` in the kernel
 toolchain container), because the build refuses a config that is not the
 tree's.
 
+CI builds the branch heads whatever the locks say (ci/follow_mains.py);
+this is needed when a kernel commit changes a defconfig, and to build a
+newer kernel from a checkout.
+
 --linux DIR is a clone that has the commits; without it they are fetched,
 without history, into a temporary repository. Nothing is committed: review
 the diff and commit it with the change that needs the new kernel, saying

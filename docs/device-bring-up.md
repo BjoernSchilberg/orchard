@@ -98,10 +98,11 @@ board's page in [devices/](devices/). `[support] tested_by` lists the GitHub
 handles of the people who have run Orchard on it. Remove `[catalog]` when you
 add `[kernel]`.
 
-Open one pull request per repository. Orchard builds the kernel and m1n1
-commits its locks name: once your linux or m1n1 change is merged, orchard's
-pull request moves the lock (`tools/kernel-tree/take`,
-`boot/m1n1/upstream.lock`).
+Open one pull request per repository. Orchard's builds, dev builds and
+releases, take linux and m1n1 `main` as they are: once your linux or m1n1
+change is merged, the next dev build has it. Only a defconfig change also
+needs orchard's config copies rewritten (`tools/kernel-tree/take`,
+`kernel/README.md`).
 
 ## 7. Find where it stops
 
