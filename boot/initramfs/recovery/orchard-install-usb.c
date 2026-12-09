@@ -52,6 +52,17 @@
 #define LINUX_DATA "0fc63daf-8483-4772-8e79-3d69d8477de4"
 #define FFS_DIR "/dev/usb-ffs/install"
 
+/* The 32-bit Apple SoCs (A4 to A6) all start Linux through the 32-bit m1n1 route, which publishes
+ * no live ADT, and share the DWC2 USB controller, which loses framing with large FunctionFS
+ * requests. Both workarounds below follow the architecture, so every 32-bit board gets them. */
+#ifndef ARM32
+#ifdef __arm__
+#define ARM32 1
+#else
+#define ARM32 0
+#endif
+#endif
+
 enum { INFO = 0x01, INSPECT = 0x02, PUT = 0x03, PLAN = 0x04, STREAM = 0x05, DATA = 0x06,
        OK = 0x81, ERROR = 0x82, EVENT = 0x83 };
 enum phase { READY, PLANNED, STREAM_INCOMPLETE, FINISHING, DONE, FAILED };
@@ -865,8 +876,8 @@ static int sha_text(const char *s)
 
 /* --- this device ---------------------------------------------------------------------------- */
 
-/* The ECID in an Apple device tree: /chosen's unique-chip-id. P105's valid tree may omit that
- * property, so absence and an invalid or ambiguous tree are separate results. */
+/* The ECID in an Apple device tree: /chosen's unique-chip-id. A 32-bit board's valid tree may omit
+ * that property, so absence and an invalid or ambiguous tree are separate results. */
 struct adt { const unsigned char *data; size_t size, position; int budget, chosen, found; uint64_t ecid; };
 
 static uint32_t le32(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
@@ -980,16 +991,6 @@ static void first_line(const char *path, char *out, size_t size)
     free(b.data);
 }
 
-static int is_canonical_p105(void)
-{
-    return !strcmp(board, "p105ap");
-}
-
-static int is_p105(void)
-{
-    return !strcmp(board, "p105") || is_canonical_p105();
-}
-
 /* The ECID is sealed into this one-boot add-on after the host selects the unit in DFU. */
 static int add_on_ecid(uint64_t *value)
 {
@@ -1067,7 +1068,7 @@ static void identify(void)
     else if (adt_identity == 1 && ecid != wanted)
         snprintf(identity_problem, sizeof(identity_problem), "The add-on is for ECID %" PRIx64 ", this device is %" PRIx64,
                  wanted, ecid);
-    else if ((source == 0 || adt_identity == 0) && !is_canonical_p105())
+    else if ((source == 0 || adt_identity == 0) && !ARM32)
         snprintf(identity_problem, sizeof(identity_problem), "This device's ECID could not be read from its ADT");
     else {
         if (source == 0 || adt_identity == 0)
@@ -2971,15 +2972,15 @@ static unsigned current_epoch(void)
  * request, and a request shorter than the host's transfer would end inside a packet and lose the
  * rest of it. So the host may put any number of messages, or parts of them, in one transfer. */
 #define LINK_CHUNK (MAX_PAYLOAD + (64u << 10))
-#define P105_LINK_READ (16u << 10)
+#define ARM32_LINK_READ (16u << 10)
 static unsigned char link_buffer[LINK_CHUNK];
 static size_t link_start, link_end;
 
 static size_t link_read_size(void)
 {
-    /* P105's DWC2 loses framing with large FunctionFS requests. Its host keeps each complete
-     * frame below this request; other boards retain the protocol-sized request. */
-    return is_p105() ? P105_LINK_READ : sizeof(link_buffer);
+    /* The 32-bit boards' DWC2 loses framing with large FunctionFS requests (see ARM32). Their host
+     * keeps each complete frame below this request; other boards keep the protocol-sized one. */
+    return ARM32 ? ARM32_LINK_READ : sizeof(link_buffer);
 }
 
 static void link_drop(void)

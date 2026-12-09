@@ -188,13 +188,14 @@ class Receiver(unittest.TestCase):
     add_on_mode = 0o644
     compatible = b'apple,j71b\0apple,t8010\0'
     container = True
+    defines = ()     # ('-DARM32=1',) builds the receiver as the 32-bit boards get it
 
     @classmethod
     def setUpClass(cls):
         cls.build = tempfile.TemporaryDirectory()
         cls.program = Path(cls.build.name) / 'orchard-install-usb'
-        subprocess.run(['cc', '-O1', '-Wall', '-Wextra', '-Werror', '-pthread', '-o', str(cls.program), str(SOURCE)],
-                       check=True, timeout=120)
+        subprocess.run(['cc', '-O1', '-Wall', '-Wextra', '-Werror', '-pthread', *cls.defines,
+                        '-o', str(cls.program), str(SOURCE)], check=True, timeout=120)
 
     @classmethod
     def tearDownClass(cls):
@@ -567,6 +568,7 @@ class WrongDevice(Receiver):
 
 class P105AdtWithoutEcid(Receiver):
     compatible = b'apple,p105ap\0apple,s5l8942x\0'
+    defines = ('-DARM32=1',)
     expected_board = 'p105ap'
 
     def device_adt(self):
@@ -579,18 +581,15 @@ class P105AdtWithoutEcid(Receiver):
         self.ok(self.link.request(INSPECT))
 
 
-class P105ProfileAdtWithoutEcid(P105AdtWithoutEcid):
-    compatible = b'apple,p105\0apple,s5l8942x\0'
-    expected_board = 'p105'
-
-    def test_the_unit_bound_add_on_ecid_identifies_p105(self):
-        info = self.ok(self.link.request(INFO))
-        self.assertEqual((info['phase'], info['ecid'], info['error']['code']),
-                         ('failed', None, 'wrong-device'))
+class Arm32OtherBoardAdtWithoutEcid(P105AdtWithoutEcid):
+    """The fallback follows the 32-bit architecture, not one board's name."""
+    compatible = b'apple,n42ap\0apple,s5l8950x\0'
+    expected_board = 'n42ap'
 
 
 class P105ConflictingEcid(Receiver):
     compatible = b'apple,p105ap\0apple,s5l8942x\0'
+    defines = ('-DARM32=1',)
     ecid = 0x999
 
     def test_an_adt_ecid_still_has_to_match_the_add_on(self):
@@ -600,6 +599,7 @@ class P105ConflictingEcid(Receiver):
 
 class P105MissingAdt(Receiver):
     compatible = b'apple,p105ap\0apple,s5l8942x\0'
+    defines = ('-DARM32=1',)
 
     def device_adt(self):
         return None
@@ -613,6 +613,7 @@ class P105MissingAdt(Receiver):
 
 class P105MalformedAdt(Receiver):
     compatible = b'apple,p105ap\0apple,s5l8942x\0'
+    defines = ('-DARM32=1',)
 
     def device_adt(self):
         return b'not an ADT'
@@ -625,6 +626,7 @@ class P105MalformedAdt(Receiver):
 
 class P105AmbiguousAdt(Receiver):
     compatible = b'apple,p105ap\0apple,s5l8942x\0'
+    defines = ('-DARM32=1',)
 
     def device_adt(self):
         return adt_nodes([None, None])
@@ -637,6 +639,7 @@ class P105AmbiguousAdt(Receiver):
 
 class P105MissingAddOnEcid(Receiver):
     compatible = b'apple,p105ap\0apple,s5l8942x\0'
+    defines = ('-DARM32=1',)
     add_on_ecid = None
 
     def device_adt(self):
@@ -650,6 +653,7 @@ class P105MissingAddOnEcid(Receiver):
 
 class P105UnprotectedAddOnEcid(Receiver):
     compatible = b'apple,p105ap\0apple,s5l8942x\0'
+    defines = ('-DARM32=1',)
     add_on_mode = 0o666
 
     def device_adt(self):
@@ -848,7 +852,7 @@ int main(void) {{
             subprocess.run([str(program)], check=True, timeout=10)
 
     @unittest.skipUnless(shutil.which('cc'), 'no C compiler')
-    def test_p105_functionfs_reads_are_bounded_and_other_boards_keep_the_default(self):
+    def test_arm32_functionfs_reads_are_bounded_and_other_boards_keep_the_default(self):
         with tempfile.TemporaryDirectory() as directory:
             directory = Path(directory)
             source = directory / 'read-size.c'
@@ -858,18 +862,17 @@ int main(void) {{
 #include {json.dumps(str(SOURCE))}
 #undef main
 int main(void) {{
-    snprintf(board, sizeof(board), "p105");
-    if (link_read_size() != P105_LINK_READ) return 1;
-    snprintf(board, sizeof(board), "p105ap");
-    if (link_read_size() != P105_LINK_READ) return 2;
-    snprintf(board, sizeof(board), "j71b");
-    if (link_read_size() != sizeof(link_buffer)) return 3;
+    printf("%zu %zu\\n", link_read_size(), sizeof(link_buffer));
     return 0;
 }}
 ''')
-            subprocess.run(['cc', '-O1', '-Wall', '-Wextra', '-Werror', '-pthread',
-                            '-o', str(program), str(source)], check=True, timeout=120)
-            subprocess.run([str(program)], check=True, timeout=10)
+            for defines, arm32 in ((['-DARM32=1'], True), ([], False)):
+                with self.subTest(defines=defines):
+                    subprocess.run(['cc', '-O1', '-Wall', '-Wextra', '-Werror', '-pthread', *defines,
+                                    '-o', str(program), str(source)], check=True, timeout=120)
+                    read, buffer = map(int, subprocess.run([str(program)], check=True, timeout=10,
+                                                           capture_output=True, text=True).stdout.split())
+                    self.assertEqual(read, 16 << 10 if arm32 else buffer)
 
     def test_the_install_system_can_add_its_functionfs_instance(self):
         # The legacy g_ffs gadget, built in, puts f_fs into single-device mode: every

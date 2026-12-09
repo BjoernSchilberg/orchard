@@ -35,7 +35,7 @@ class Identity(unittest.TestCase):
         self.root = Path(self.temp.name)
         for name,value in (('RUN',self.root/'run'),('DEV',self.root),('MTD',self.root/'mtd'),
                            ('BOOT_ID',self.root/'boot-id'),('COMPATIBLE',self.root/'compatible'),
-                           ('ADDON_ECID',self.root/'ecid')):
+                           ('ADDON_ECID',self.root/'ecid'),('MACHINE','aarch64')):
             patched=patch.object(identity,name,value)
             patched.start()
             self.addCleanup(patched.stop)
@@ -91,8 +91,14 @@ class Identity(unittest.TestCase):
             self.publish_fixture()
         self.assertFalse((identity.RUN/'identity.json').exists())
 
-    def test_malformed_or_ambiguous_adt_cannot_reach_the_p105_fallback(self):
+    def arm32(self):
         identity.COMPATIBLE.write_bytes(b'apple,p105ap\0apple,s5l8942x\0')
+        patched=patch.object(identity,'MACHINE','armv7l')
+        patched.start()
+        self.addCleanup(patched.stop)
+
+    def test_malformed_or_ambiguous_adt_cannot_reach_the_arm32_fallback(self):
+        self.arm32()
         identity.ADDON_ECID.write_text('123\n')
         malformed = (
             node('device-tree',children=[node('chosen'),node('chosen')]),
@@ -129,42 +135,41 @@ class Identity(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Not an Apple board'):
             identity.profile()
 
-    def test_p105_without_an_adt_ecid_uses_the_protected_unit_add_on(self):
-        identity.COMPATIBLE.write_bytes(b'apple,p105ap\0apple,s5l8942x\0')
+    def test_arm32_without_an_adt_ecid_uses_the_protected_unit_add_on(self):
+        self.arm32()
         blob=node('device-tree',children=[node('chosen')])
         identity.MTD.write_text(f'dev: size erasesize name\nmtd0: {len(blob):08x} 00001000 "adt"\n')
         (self.root/'mtd0').write_bytes(blob)
         identity.ADDON_ECID.write_text('11112222333\n')
         self.assertEqual(self.publish_fixture(), {'profile':'p105ap','ecid':0x11112222333,'boot_id':BOOT})
 
-    def test_p105_without_a_live_adt_mtd_uses_the_protected_unit_add_on(self):
-        identity.COMPATIBLE.write_bytes(b'apple,p105ap\0apple,s5l8942x\0')
+    def test_arm32_without_a_live_adt_mtd_uses_the_protected_unit_add_on(self):
+        self.arm32()
         identity.MTD.write_text('dev: size erasesize name\n')
         identity.ADDON_ECID.write_text('11112222333\n')
         self.assertEqual(self.publish_fixture(), {'profile':'p105ap','ecid':0x11112222333,'boot_id':BOOT})
 
-    def test_p105_refuses_a_conflicting_add_on(self):
-        identity.COMPATIBLE.write_bytes(b'apple,p105ap\0apple,s5l8942x\0')
+    def test_arm32_refuses_a_conflicting_add_on(self):
+        self.arm32()
         identity.ADDON_ECID.write_text('999\n')
         with self.assertRaisesRegex(ValueError,'ECIDs differ'):
             self.publish_fixture()
 
-    def test_p105_refuses_an_unprotected_add_on(self):
-        identity.COMPATIBLE.write_bytes(b'apple,p105ap\0apple,s5l8942x\0')
+    def test_arm32_refuses_an_unprotected_add_on(self):
+        self.arm32()
         identity.ADDON_ECID.write_text('123\n')
         identity.ADDON_ECID.chmod(0o666)
         with self.assertRaisesRegex(ValueError,'not protected'):
             self.publish_fixture()
 
-    def test_p105_alias_cannot_use_the_unit_bound_fallback(self):
-        identity.COMPATIBLE.write_bytes(b'apple,p105\0apple,s5l8942x\0')
+    def test_a_64_bit_board_cannot_use_the_unit_bound_fallback(self):
         identity.MTD.write_text('dev: size erasesize name\n')
         identity.ADDON_ECID.write_text('123\n')
         with self.assertRaisesRegex(ValueError,'one live ADT'):
             self.publish_fixture()
 
-    def test_p105_fallback_requires_the_add_on_ecid(self):
-        identity.COMPATIBLE.write_bytes(b'apple,p105ap\0apple,s5l8942x\0')
+    def test_arm32_fallback_requires_the_add_on_ecid(self):
+        self.arm32()
         identity.MTD.write_text('dev: size erasesize name\n')
         with self.assertRaises(OSError):
             self.publish_fixture()

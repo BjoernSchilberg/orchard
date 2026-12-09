@@ -14,6 +14,13 @@ MTD = Path('/proc/mtd')
 DEV = Path('/dev')
 COMPATIBLE = Path('/proc/device-tree/compatible')
 ADDON_ECID = Path('/install/ecid')
+# The 32-bit boards (A4 to A6) start Linux through the 32-bit m1n1 route, which publishes no live
+# ADT, so their identity comes from the unit-bound add-on ECID instead.
+MACHINE = os.uname().machine
+
+
+def arm32():
+    return MACHINE.startswith('arm') and not MACHINE.startswith('arm64')
 
 
 def profile():
@@ -68,7 +75,7 @@ def initialize():
         raise ValueError('Device identity was already published')
     rows = re.findall(r'^mtd([0-9]+): ([0-9a-fA-F]+) [0-9a-fA-F]+ "adt"$', MTD.read_text(), re.M)
     board = profile()
-    if len(rows) > 1 or (not rows and board != 'p105ap'):
+    if len(rows) > 1 or (not rows and not arm32()):
         raise ValueError('Expected one live ADT MTD entry')
     observed = None
     if rows:
@@ -83,7 +90,7 @@ def initialize():
         if len(blob) != size:
             raise ValueError('Live ADT read was truncated')
         observed = validate_optional(blob)
-    if board == 'p105ap':
+    if arm32():
         wanted = addon_ecid()
         if observed is not None and observed != wanted:
             raise ValueError('Live ADT and install add-on ECIDs differ')
