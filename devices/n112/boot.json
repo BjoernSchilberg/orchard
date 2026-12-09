@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "device": "iPod9,1",
+  "firmware": [
+    {
+      "ipsw": {
+        "version": "15.8.8",
+        "build": "19H422",
+        "url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/122-76865/68174A8B-44B2-4689-B8D4-C8F42F4FFBEE/iPodtouch_7_15.8.8_19H422_Restore.ipsw",
+        "bytes": 5013514038,
+        "sha256": "922336ecf7a00f3f650694fcb40105932c51e6dab8f2a7720b62b3a5c1d12cc9"
+      },
+      "selected_by": "firmware-recipe",
+      "inputs": {
+        "BuildManifest.plist": {
+          "ipsw": {
+            "zip": "BuildManifest.plist"
+          },
+          "sha256": "8c092a22ddf70fe058072149665abf2f60f21bff6f9ffae036efd92d9c92197e"
+        },
+        "iBSS": {
+          "ipsw": {
+            "zip": "Firmware/dfu/iBSS.n112.RELEASE.im4p"
+          },
+          "sha256": "54f4c75f8e337158db6c40cddcc6fe891373126837fa4241da5ac7ad5521c675"
+        },
+        "iBEC": {
+          "ipsw": {
+            "zip": "Firmware/dfu/iBEC.n112.RELEASE.im4p"
+          },
+          "sha256": "bf266d727da7e4f16245760e8c31879df80db9e0995b82df4b678e4417b3bfc4"
+        },
+        "DeviceTree": {
+          "ipsw": {
+            "zip": "Firmware/all_flash/DeviceTree.n112ap.im4p"
+          },
+          "sha256": "7c51cce2f3ecfda89bc08401f7e81dec798902892001a14686653779e88b0699"
+        }
+      }
+    }
+  ],
+  "methods": {}
+}

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "device": "iPod9,1",
+  "ipsw": {
+    "version": "15.8.8",
+    "build": "19H422",
+    "url": "https://updates.cdn-apple.com/2025FallFCS/fullrestores/122-76865/68174A8B-44B2-4689-B8D4-C8F42F4FFBEE/iPodtouch_7_15.8.8_19H422_Restore.ipsw",
+    "bytes": 5013514038,
+    "sha256": "922336ecf7a00f3f650694fcb40105932c51e6dab8f2a7720b62b3a5c1d12cc9"
+  },
+  "inputs": {
+    "DeviceTree.im4p": {
+      "ipsw": {
+        "zip": "Firmware/all_flash/DeviceTree.n112ap.im4p"
+      },
+      "sha256": "7c51cce2f3ecfda89bc08401f7e81dec798902892001a14686653779e88b0699"
+    }
+  },
+  "outputs": []
+}

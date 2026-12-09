@@ -13,12 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 DESCRIPTORS = sorted(ROOT.glob('devices/*/device.toml'))
 CHIPS = {chip['cpid']: chip for chip in (tomllib.loads(path.read_text()) for path in (ROOT / 'chips').glob('*.toml'))}
 METHODS = tomllib.loads((ROOT / 'methods.toml').read_text())
-# Every iPhone and iPad on palera1n's device list (https://palera.in).
+# Every iPhone, iPod touch and iPad on palera1n's device list (https://palera.in).
 # Not device data: USB sysfs paths, CLI subcommands and per-unit private state.
 ALLOWED_MENTION = re.compile(r"sys/bus/usb/devices|add_parser\('devices'|action == 'devices'|private/devices|description")
 PALERA1N = '''n71 n71m n66 n66m n69 n69u d10 d101 d11 d111 d20 d201 d21 d211 d22 d221
               j96 j97 j71s j71t j72s j72t j71b j72b j171 j172 j127 j128 j98a j99a
-              j207 j208 j120 j121 j81 j82'''
+              j207 j208 j120 j121 j81 j82 n112'''
 
 
 def tool():
@@ -246,6 +246,13 @@ class Catalog(unittest.TestCase):
                  for path in DESCRIPTORS if 'AppleTV' in path.read_text()}
         self.assertEqual(found, {'AppleTV3,1': 'j33', 'AppleTV3,2': 'j33i', 'AppleTV5,3': 'j42d',
                                  'AppleTV6,2': 'j105a', 'AppleTV11,1': 'j305'})
+
+    def test_the_ipod_touches_in_range_are_described(self):
+        # iPod touch 5 (A5), 6 (A8) and 7 (A10). The 1st to 4th generation (S5L8900, S5L8720,
+        # S5L8922 and the A4) are outside chips/.
+        found = {tomllib.loads(path.read_text())['device']['apple_products'][0]: path.parent.name
+                 for path in DESCRIPTORS if '"iPod' in path.read_text()}
+        self.assertEqual(found, {'iPod5,1': 'n78', 'iPod7,1': 'n102', 'iPod9,1': 'n112'})
 
     def test_the_a9s_name_their_foundry(self):
         self.assertEqual(CHIPS[0x8000]['foundry'], 'Samsung')
@@ -570,7 +577,7 @@ class InferredInstall(unittest.TestCase):
         self.assertEqual(boards, {'d10', 'd101', 'd11', 'd111', 'd20', 'd201', 'd21', 'd211', 'd22', 'd221',
                                   'j105a', 'j120', 'j121', 'j127', 'j128', 'j171', 'j172', 'j207', 'j208', 'j71', 'j71b', 'j71s', 'j71t', 'j72', 'j72b', 'j72s',
                                   'j72t', 'j73', 'j81', 'j82', 'j85', 'j85m', 'j86', 'j86m', 'j87', 'j87m',
-                                  'j42d', 'j96', 'j97', 'j98a', 'j99a', 'n102', 'n51', 'n53', 'n56', 'n61', 'n66', 'n66m', 'n69', 'n69u', 'n71', 'n71m',
+                                  'j42d', 'j96', 'j97', 'j98a', 'j99a', 'n102', 'n112', 'n51', 'n53', 'n56', 'n61', 'n66', 'n66m', 'n69', 'n69u', 'n71', 'n71m',
                                   # prepared by usbliter8 (A12, A13) or a Pico checkm8 stick or kDFU (A5)
                                   'd321', 'd331', 'd331p', 'j171a', 'j172a', 'j210', 'j211', 'j217', 'j218', 'n841',
                                   'd421', 'd431', 'd79', 'j181', 'j182', 'n104',
