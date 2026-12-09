@@ -265,8 +265,8 @@ to 10 CPUs and 16 GB by hand (November 2026). Instead:
 
 `orchard` used to run a hidden mainline clone that fetched `main` before
 use, so any command could change the code a running build in another session
-reads. Now the `orchard` on PATH runs one nightly from start to end (see
-"Nightlies"), and a checkout's `bin/orchard` runs that checkout, which is
+reads. Now the `orchard` on PATH runs one dev build from start to end (see
+"Dev builds and releases"), and a checkout's `bin/orchard` runs that checkout, which is
 yours to update with git. A fix for a running build means restarting it.
 
 ## Device catalog
@@ -294,9 +294,6 @@ publishes `catalog-v2`, and older CLIs keep what they understand. New boot metho
 need code: `hardware.IMPLEMENTED_METHODS` says what this version implements, so data
 can name a method a CLI doesn't have, and that CLI says it has no boot method for the board.
 
-A distro release pins the platform layer it was tested with, so a board that needs
-a newer kernel arrives with the next distro release or nightly.
-
 ## Boot methods and entries
 
 A **method** (`methods.toml`, `[boot] methods`) is the chain that runs once a device
@@ -318,154 +315,27 @@ pin, so an unexpected version never boots a device silently; `ORCHARD_PALERA1N` 
 `ORCHARD_CHECKRA1N` selects another binary on purpose. palera1n v2.4 embeds checkra1n
 0.1337.3, patched on Linux; the `checkra1n` entry runs the unpatched official build.
 
-## Nightlies
+## Dev builds and releases
 
-**Done (CI):** a scheduled run (03:17 UTC) builds every published component
-of orchard main when main moved since the last nightly, or on dispatch with
-`nightly: true`. Every nightly is its own immutable pre-release,
-`nightly-YYYYMMDD-COMMIT`, with the same assets as a release (the tooling as
-`orchard-source.tar.gz`, per platform a component bundle, m1n1, Pongo,
-tools, `component-keys.json`, `SHA256SUMS`, attestation) plus `nightly.json`. The
-release `nightly` only points at the newest (`latest.json`); nightlies older
-than 14 days go, the newest always stays. GitHub's latest release, which
-`orchard update` and the installer read, never points at a pre-release.
-Distribution CI takes one with `HARDWARE_TAG=nightly` (resolved once through
-the pointer) or `HARDWARE_TAG=nightly-YYYYMMDD-COMMIT`. apple-armv7 is in it
-too, with its kernel, modules and device trees alone, because the boot tools
-and loaders in the other bundles are arm64. CI building it every nightly is
-also what catches a broken Cascadia re-import.
+Every push to orchard main, and every change of linux `main`, linux `armv7`
+or m1n1 `main`, publishes a dev build (`dev-YYYYMMDD.HHMM`) of every
+component as those mains are; a release is a tagged dev build, or the run of
+the push that sets a new version, and carries the same commits
+(`release.json`). See [GitHub builds](ci.md) and [Releases](releases.md).
 
-CI builds Pongo only when its recipe (`boot/quiet/build-pongo.py`, `pongo.patch`)
-differs from the last nightly's, because that takes a Mac. Otherwise it reuses
-that nightly's Pongo and checks it against `SHA256SUMS`.
-
-**Planned: orchard as versioned tooling** (agreed November 2026, after
-Flutter's SDK and channels). The hidden mainline clone (`orchard-main`) is
-gone (November 2026).
-
-- Channels: **nightly** for developers, **stable** (releases vX.Y.Z) for
-  installing. A stable distribution release pins, and for now bundles, a
-  stable orchard release; until one exists, distribution releases are
-  previews on a nightly.
-- **Done:** the `orchard` on PATH (OrchardLinux/tools) builds from the
-  newest nightly's recipes and board data, kept in its cache, offline from
-  the copy it has; `--data DIR` names a checkout instead, which is what a
-  checkout's `bin/orchard` does. Its kernels, m1n1 and tools come from that
-  nightly where the source keys match (same files, same keys).
-- The installed CLI is thin, like `bin/flutter`: in a project checkout
-  (`git clone omarchy-a && cd omarchy-a && orchard run`) it resolves the
-  newest nightly once at the start of the build, fetches its tooling
-  (`orchard-source.tar.gz`) and the components the build needs into the cache
-  per nightly, runs that tooling, and records the nightly in the release.
-  The project builds only its own parts; nothing of orchard is compiled. A
-  nightly published meanwhile counts from the next build on, so nothing
-  changes under a running build. Offline, the newest cached nightly, said so.
-- Pinning stays: `ORCHARD_VERSION` names a nightly or a release, a
-  checkout's `bin/orchard` runs that checkout, and `--kernel-tree` a kernel
-  tree; a checkout of your own compiles, or takes a published component
-  whose source key matches.
-  `--kernel-tree` stays a path: a branch without a clone of one's own is
-  `git clone --depth 1 -b BRANCH https://github.com/OrchardLinux/linux`.
-- **Later, for testers:** a pull request's or branch's kernel built by CI
-  like a nightly's and taken finished (`orchard run --kernel pr:N` or its
-  artifact), so testing a kernel change needs no compile at all.
-
-**Done:** a distribution build takes the nightly's kernel instead of
-compiling it when the platform's *source key* matches (`ci/keys.py`):
-a hash of the files that decide the kernel (upstream lock, config, toolchain
-recipes, build fields, `KERNEL_PRODUCER`), which any
+The `orchard` on PATH builds from the newest dev build's recipes and board
+data and takes its kernels, m1n1 and tools where the *source key* matches
+(`ci/keys.py`): a hash of the files that decide a component (upstream lock,
+config, toolchain recipes, build fields, `KERNEL_PRODUCER`), which any
 checkout computes without a kernel tree. CI publishes the keys
-(`component-keys.json`, in `SHA256SUMS`); the bundle is checked against
-`SHA256SUMS` before use and cached (`kernel-published-PLATFORM`). Another
-key, no network or `ORCHARD_KERNEL=local`: it compiles as before. Builds in
-an orchard checkout (kernel work) always compile their kernel; their static
-tools come from the nightly when the tool recipes match (orchard#58), and
-`ORCHARD_PUBLISHED=off` builds everything locally. The published kernel is
-CI's build of that kernel state; CI installs the toolchain natively, so it
-is not claimed to be byte-identical to a local compile.
+(`component-keys.json`, in `SHA256SUMS`). Another key, no network or
+`ORCHARD_KERNEL=local` compiles; a checkout's `bin/orchard` runs that
+checkout, and `--kernel-tree` builds a kernel tree.
 
-**Planned, at the switch** (trees authoritative; decided November 2026): a
-nightly is a tuple of commits, recorded in `nightly.json`: orchard
-(descriptors, device data, producers, tools), OrchardLinux/linux per platform
-branch, OrchardLinux/m1n1 main, the Pongo pin.
-
-- The kernel job clones OrchardLinux/linux at the descriptor's branch and
-  runs `kernel/build PLATFORM --kernel-tree DIR`, the path that gives a
-  kernel byte for byte identical to the series build today; m1n1 likewise
-  from its tree.
-- A nightly runs when any of those repositories moved since the last one.
-- A platform is rebuilt only when its source key moved; otherwise the last
-  nightly's bundle is reused, so apple-armv7 rebuilds only when its branch or
-  the shared files move.
-- **Nightlies follow the branch heads; releases pin them.** A kernel change
-  needs no second commit in orchard to reach the nightly.
-- **Changes land in dependency order:** m1n1, then the kernel, then orchard,
-  and each step works with the current state of the others. One commit can no
-  longer change a driver and its descriptor together. A nightly may catch a
-  half-landed change, which is why only a device-tested one becomes a release.
-
-### Source key at the switch
-
-The series, the configs and the upstream lock leave orchard, so the key can no
-longer be hashed from a checkout's patch files. It has two parts:
-
-- **The source,** from the tuple: the Git tree hash of the platform's linux
-  commit, which holds the upstream base, the patches and the defconfig. A tree
-  hash, so a rebase with the same result rebuilds nothing. m1n1 likewise, with
-  the brand patch still among its recipes.
-- **The recipe,** from the running orchard: the descriptor's build fields, the
-  defconfig's name, the toolchain recipes and `KERNEL_PRODUCER`.
-
-`nightly.json` records each branch's commit and tree hash. CI writes
-`component-keys.json` from both parts. A build reads the tuple of the version
-it runs (its own nightly, the lock in a release, the newest nightly in a
-checkout), adds its own recipe part and compares, so it needs no clone of
-linux to decide. A match downloads the bundle; a mismatch compiles that
-commit from a clone. `--kernel-tree` keeps its key of the tree's content, and
-distributions keep going through `orchard.inputs` with nothing to change.
-
-An orchard checkout then takes its kernel from the nightly too, because orchard
-no longer holds kernel sources: kernel work means `--kernel-tree`. A checkout
-that changes a toolchain recipe compiles.
-
-### Releases
-
-There is one version users see, orchard's `vX.Y.Z`, plus each distribution's
-own. Kernel, m1n1 and platforms have no version numbers of their own.
-
-| Layer | Between releases | At a release | Identified by |
-|---|---|---|---|
-| Kernel (OrchardLinux/linux) | PRs merge to its branches; nightlies follow | tag `orchard-vX.Y.Z` per branch | commit and upstream base |
-| m1n1 | PRs merge to `main`; nightlies follow | tag `orchard-vX.Y.Z` | commit |
-| Platform (descriptor, device data, its kernel bundle and m1n1) | rebuilt when its inputs move | its bundle is a release asset | its entry in the lock |
-| CLI and tooling (orchard) | nightly channel | `vX.Y.Z`: the tooling and the lock | tag |
-| Distribution | previews on the newest nightly | its own version, pinning one stable orchard | its version and that orchard release |
-
-**A release is a promoted nightly.** Pick a nightly that went through a device
-round, write its tuple into a lock in orchard, tag that commit `vX.Y.Z`, tag
-the linux and m1n1 commits, and publish the nightly's assets unchanged. Users
-get the files that were tested, nothing is rebuilt, and the lock does not
-change a source key. A nightly is kept 14 days, so promote within that time.
-
-- **The tags keep a release rebuildable:** an upstream bump rebases the
-  branches, and a commit only a lock names would no longer be on any of them.
-- **A patch release** is the same tuple with one commit changed; a
-  `release/0.3` branch is made only when one is needed.
-- **Release notes:** a linux or m1n1 PR carries its changelog entry in its
-  description; a release collects them into `CHANGELOG.md`. CI's check for the
-  version section stays.
-- **A distribution** bumps its pin and releases on its own schedule.
-
-**Later: the platform layer separate from the distribution.** A stable
-distribution release bundles its platform layer for now, so a kernel fix or a
-new board waits for a distribution release. The installer and an update step
-then combine a distribution's root with the newest compatible platform bundle.
-That needs a compatibility check between root and platform, mainly modules and
-firmware, and comes after the switch. Installed systems already update it on
-their own: OrchardLinux/packages publishes each orchard release's layer as the
-`linux-orchard-PLATFORM` package of every base (pacman, apk), the installer
-installs it with the root's package manager, and its hooks rewrite the
-system's boot entries ([boot contract](boot-contract.md#kernel-packages)).
+Installed systems take orchard's kernels as packages: OrchardLinux/packages
+publishes each platform layer as `linux-orchard-PLATFORM` for every base
+(pacman, apk), and its hooks rewrite the boot entries
+([boot contract](boot-contract.md#kernel-packages)).
 
 ## Build caching (planned, last)
 

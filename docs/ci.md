@@ -36,42 +36,27 @@ Record measured job/step durations from the run API, including cache hits, rathe
 
 Manual dispatch uploads two-day workflow artifacts only. **Tagging a dev build** (`promote.yml`, by hand: `version`, and optionally `build`) publishes the newest dev build, or the one named, as `v<version>` without building: it downloads the dev build's files, checks them against its SHA256SUMS and the build attestation, tags the orchard commit `dev.json` names and publishes the release as the latest, with that commit's Unreleased section as notes. It takes about as long as the files take to copy. **A version also releases itself:** when a push to `main` carries a `pyproject.toml` version that has no `v<version>` tag yet (`changed` checks it), that run builds every component as a tag build does, and the `release` job tags the commit and publishes `v<version>` as the latest release, with CHANGELOG.md's `## [<version>]` section as its notes and the files `assets` built and attested: no second build, no draft, no manual step. A pull request that sets a new version fails without that CHANGELOG section. The release needs every job of the run to succeed; a failed, cancelled or skipped one fails it and publishes nothing, and the next push to `main` (or a rerun) tries again. Pushes to `main` never cancel each other, so a newer one cannot cut a release off. A `v*` tag pushed by hand still works: it must match `pyproject.toml`, and its build publishes the same way (replacing a draft from an earlier build; a release already published is left alone).
 
-The release job starts no other repository's build, and needs no token beyond the run's own. **A distribution release is always manual:** an orchard release may need changes in a distribution first, so after an orchard release the maintainers check each distribution on it and release it by hand (step 4 below). The package repository's scheduled *Follow sources* run moves the `linux-orchard-*` packages to the release within about 20 minutes, and installed tablets get the new kernel with their next update (packages README, "How packages follow").
+The release job starts no other repository's build, and needs no token beyond the run's own. No distribution needs a release for an orchard release: a distribution release is its root alone, and the Orchard app takes kernels, loaders and install tools from the orchard its channel follows. The package repository's scheduled *Follow sources* run moves the `linux-orchard-*` packages to the release within about 20 minutes, and installed tablets get the new kernel with their next update (packages README, "How packages follow").
 
 To check after a release: OrchardLinux/packages has a *Follow sources* run that committed "linux-orchard-…: the source's new release", followed by a green *Build and publish*.
 
 From the merge to a published release takes about 7 minutes when the kernels and Pongo are the newest nightly's (the tools job, about 4.5 minutes, is the longest); a changed kernel compiles from its compiler cache first, and a changed Pongo recipe needs a `macos-15-intel` runner. Builds do not access devices or qualify storage/boot behavior.
 
-Release in this order (orchard, the Orchard package repository, then the
-distributions). Each step waits until the one before is published:
+Release in this order, each step once the one before is published:
 
 1. **Sources the packages follow.** The package repository publishes a package
    only when its source tags a release (OrchardLinux/packages README, "Releases
    only"). For every changed source that should ship (Mesa, Omactivity, Folio,
    ...), tag a version release (`v1.2.3`, digits only) and let *Follow sources*
-   move the pin; send `source-updated` to skip its wait. Wait until the
-   package repository's build has published them.
+   move the pin; send `source-updated` to skip its wait.
 2. **orchard.** One pull request sets `pyproject.toml`'s version and renames
    CHANGELOG.md's Unreleased section to `## [X.Y.Z] - date` (it can be the
-   change itself). Merging it releases `vX.Y.Z` (above); it starts nothing
-   else.
-3. **orchard's kernels as packages.** Nothing to do: the package repository's
-   scheduled run moves the `linux-orchard-*` packages to the release (above),
-   and installed systems take the new kernel with their next update.
-4. **Distributions, by hand.** No orchard release releases a distribution.
-   Check each distribution on the new orchard release, and first land, in the
-   package repository, any change the distribution's recipe needs for this
-   release (for Omarchy A a new upstream Omarchy pin: its package step refuses
-   a recipe that pins another upstream Omarchy than `desktop/upstream.lock`).
-   Then each distribution releases with its own pull request (changelog
-   section, version) and tag. A tag build uses orchard's latest published
-   release (step 2), never a nightly: orchard removes nightlies after 14 days,
-   and a release links its files. Check the draft (the orchard release it
-   links, the package versions its root installed) and publish it.
-5. **The distribution's own package.** Omarchy A's recipe follows its
-   releases: the package repository's scheduled *Follow sources* run moves
-   the package to it, and installed tablets update to it.
-6. Qualify a fresh install and a cold restart on hardware before announcing.
+   change itself). Merging it releases `vX.Y.Z` (above). The package
+   repository's scheduled run then moves the `linux-orchard-*` packages to it.
+3. **A distribution**, when its root changed: its own pull request (changelog
+   section, version) releases it ([Omarchy A](https://github.com/OrchardLinux/omarchy-a/blob/main/docs/releasing.md)).
+   The package repository's *Follow sources* moves its package to the new
+   release, and installed tablets update to it.
 
 Cross-repository inputs must be published public releases, not drafts. The default repository token cannot read another repository's drafts. No broad personal access token is required for public dependencies.
 
