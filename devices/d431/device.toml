@@ -27,14 +27,15 @@ dtb = "t8030-d431" # arch/arm64/boot/dts/apple/<dtb>.dtb
 
 [support]
 status = "supported"
+tested_by = ["stoner7matt-bot"] # brightness, battery sensors, die temperatures and JPEG (linux#313 to #316, 2026-12-09)
 
-# States: working, untested, missing, none (features.toml). Nothing here has run on
-# this board with Orchard: "untested" means a driver binds through the shared A13
-# device tree; Project Cascadia runs the same hardware on the iPhone 11.
+# States: working, untested, missing, none (features.toml). "untested" means a
+# driver binds through the shared A13 device tree; Project Cascadia runs the same
+# hardware on the iPhone 11. Only the items with a result have run on this board.
 [features]
 display = "untested" # Boot loader's framebuffer (simpledrm), shared A13 file
 screen_off = "missing"
-backlight = "missing"
+backlight = "working" # A13 DSI backlight, DBV 153..2047 (linux#316): brightness changed live from 0 to 2047 (stoner7matt-bot, 2026-12-09)
 gpu_desktop = "missing"
 touch = "untested" # apple_hidspi_ts iPhone 11 variant (linux#147), firmware from iOS 17.7
 buttons = "untested" # macsmc-input through the A13 SMC
@@ -48,7 +49,7 @@ wifi = "untested" # BCM4378 B1 (tala), powered by the SMC (linux#147), firmware 
 bluetooth_input = "untested" # BCM4378 Bluetooth (hci_bcm4377), firmware from iOS 17.7
 bluetooth_audio = "missing"
 cellular = "missing"
-battery = "untested" # macsmc-power through the A13 SMC
+battery = "untested" # macsmc-power through the A13 SMC; battery voltage and current (SMC VQ0B, IQ0B) read live (linux#315, stoner7matt-bot, 2026-12-09)
 charging = "missing"
 charging_control = "missing"
 suspend = "untested"
