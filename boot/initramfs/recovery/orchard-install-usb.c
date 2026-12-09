@@ -52,6 +52,17 @@
 #define LINUX_DATA "0fc63daf-8483-4772-8e79-3d69d8477de4"
 #define FFS_DIR "/dev/usb-ffs/install"
 
+/* The 32-bit Apple SoCs (A4 to A6) all start Linux through the 32-bit m1n1 route, which publishes
+ * no live ADT, and share the DWC2 USB controller, which loses framing with large FunctionFS
+ * requests. Both workarounds below follow the architecture, so every 32-bit board gets them. */
+#ifndef ARM32
+#ifdef __arm__
+#define ARM32 1
+#else
+#define ARM32 0
+#endif
+#endif
+
 enum { INFO = 0x01, INSPECT = 0x02, PUT = 0x03, PLAN = 0x04, STREAM = 0x05, DATA = 0x06,
        OK = 0x81, ERROR = 0x82, EVENT = 0x83 };
 enum phase { READY, PLANNED, STREAM_INCOMPLETE, FINISHING, DONE, FAILED };
@@ -865,9 +876,9 @@ static int sha_text(const char *s)
 
 /* --- this device ---------------------------------------------------------------------------- */
 
-/* The ECID in an Apple device tree: /chosen's unique-chip-id, which must be there exactly once
- * (the rules of src/orchard/apple/adt.py). 0 if the tree is malformed. */
-struct adt { const unsigned char *data; size_t size, position; int budget, found; uint64_t ecid; };
+/* The ECID in an Apple device tree: /chosen's unique-chip-id. A 32-bit board's valid tree may omit
+ * that property, so absence and an invalid or ambiguous tree are separate results. */
+struct adt { const unsigned char *data; size_t size, position; int budget, chosen, found; uint64_t ecid; };
 
 static uint32_t le32(const unsigned char *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 static uint64_t le64(const unsigned char *p) { return le32(p) | (uint64_t)le32(p + 4) << 32; }
@@ -881,6 +892,7 @@ static int adt_node(struct adt *a, int depth, int parent_is_root, int *is_root)
     if (props > 4096 || children > 4096)
         return -1;
     char name[33] = "";
+    int named = 0;
     const unsigned char *chip = NULL;
     uint32_t chip_size = 0;
     for (uint32_t i = 0; i < props; i++) {
@@ -892,21 +904,30 @@ static int adt_node(struct adt *a, int depth, int parent_is_root, int *is_root)
         if (a->position + ((size + 3) & ~3u) > a->size)
             return -1;
         if (!strncmp((const char *)label, "name", 32)) {
+            if (named++)
+                return -1;
             size_t n = size < 32 ? size : 32;
             memcpy(name, a->data + a->position, n);
             name[n] = 0;
         } else if (!strncmp((const char *)label, "unique-chip-id", 32)) {
+            if (chip)
+                return -1;
             chip = a->data + a->position;
             chip_size = size;
         }
         a->position += (size + 3) & ~3u;
     }
+    if (!named || !name[0])
+        return -1;
     int root = depth == 0 && !strcmp(name, "device-tree");
     if (parent_is_root && !strcmp(name, "chosen")) {
-        if (!chip || chip_size != 8)
-            return -1;
-        a->found++;
-        a->ecid = le64(chip);
+        a->chosen++;
+        if (chip) {
+            if (chip_size != 8)
+                return -1;
+            a->found++;
+            a->ecid = le64(chip);
+        }
     }
     for (uint32_t i = 0; i < children; i++)
         if (adt_node(a, depth + 1, root, NULL))
@@ -916,33 +937,44 @@ static int adt_node(struct adt *a, int depth, int parent_is_root, int *is_root)
     return 0;
 }
 
-static uint64_t adt_ecid(const unsigned char *data, size_t size)
+/* 1 with an ECID, 0 for a valid tree whose sole chosen node omits it, -1 otherwise. */
+static int adt_ecid(const unsigned char *data, size_t size, uint64_t *ecid)
 {
-    struct adt a = {data, size, 0, 100000, 0, 0};
+    struct adt a = {data, size, 0, 100000, 0, 0, 0};
     int root = 0;
-    if (size < 8 || size > 16u << 20 || adt_node(&a, 0, 0, &root) || !root || a.found != 1)
-        return 0;
-    return a.ecid;
+    if (size < 8 || size > 16u << 20 || adt_node(&a, 0, 0, &root) || a.position != size ||
+        !root || a.chosen != 1 ||
+        a.found > 1 || (a.found && !a.ecid))
+        return -1;
+    *ecid = a.ecid;
+    return a.found;
 }
 
 /* The live ADT m1n1 passes as an MTD named "adt", as the recovery's identity.py reads it. */
+/* 1 for one live ADT, 0 when this kernel publishes none, -1 for an unreadable or ambiguous inventory. */
 static int live_adt(char *path, size_t size, size_t *bytes)
 {
     FILE *f = fopen("/proc/mtd", "r");
     char line[200];
     int found = 0;
-    while (f && fgets(line, sizeof(line), f)) {
+    if (!f)
+        return -1;
+    while (fgets(line, sizeof(line), f)) {
         unsigned number, length, erase;
         char name[64];
         if (sscanf(line, "mtd%u: %x %x \"%63[^\"]\"", &number, &length, &erase, name) == 4 && !strcmp(name, "adt")) {
+            if (length < 8 || length > (16u << 20)) {
+                fclose(f);
+                return -1;
+            }
             snprintf(path, size, "/dev/mtd%u", number);
             *bytes = length;
             found++;
         }
     }
-    if (f)
-        fclose(f);
-    return found == 1 ? 0 : -1;
+    int failed = ferror(f);
+    fclose(f);
+    return failed || found > 1 ? -1 : found;
 }
 
 static void first_line(const char *path, char *out, size_t size)
@@ -959,6 +991,51 @@ static void first_line(const char *path, char *out, size_t size)
     free(b.data);
 }
 
+/* The ECID is sealed into this one-boot add-on after the host selects the unit in DFU. */
+static int add_on_ecid(uint64_t *value)
+{
+    int fd = open(cfg.ecid, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+    struct stat info;
+    unsigned char raw[18];
+    size_t used = 0;
+    uid_t owner = cfg.test ? geteuid() : 0;
+
+    if (fd < 0 || fstat(fd, &info) || !S_ISREG(info.st_mode) || info.st_uid != owner ||
+        info.st_nlink != 1 || (info.st_mode & 0022)) {
+        if (fd >= 0)
+            close(fd);
+        return -1;
+    }
+    while (used < sizeof(raw)) {
+        ssize_t got = read(fd, raw + used, sizeof(raw) - used);
+        if (got < 0 && errno == EINTR)
+            continue;
+        if (got < 0) {
+            close(fd);
+            return -1;
+        }
+        if (!got)
+            break;
+        used += got;
+    }
+    close(fd);
+    if (used < 2 || used > 17 || raw[used - 1] != '\n')
+        return -1;
+    uint64_t parsed = 0;
+    for (size_t i = 0; i + 1 < used; i++) {
+        if (!isdigit(raw[i]) && !(raw[i] >= 'a' && raw[i] <= 'f'))
+            return -1;
+        unsigned digit = isdigit(raw[i]) ? raw[i] - '0' : raw[i] - 'a' + 10;
+        if (parsed > (UINT64_MAX - digit) / 16)
+            return -1;
+        parsed = parsed * 16 + digit;
+    }
+    if (!parsed)
+        return -1;
+    *value = parsed;
+    return 0;
+}
+
 /* Who this is (board, boot ID, ECID), and whether it is the device the add-on was made for. */
 static void identify(void)
 {
@@ -966,29 +1043,38 @@ static void identify(void)
     first_line(cfg.compatible, compatible, sizeof(compatible));    /* the first string ends at its NUL */
     snprintf(board, sizeof(board), "%s", strncmp(compatible, "apple,", 6) ? compatible : compatible + 6);
     first_line(cfg.boot_id, boot_id, sizeof(boot_id));
-    char text[64], adt[64];
-    first_line(cfg.ecid, text, sizeof(text));
-    char *end;
-    errno = 0;
-    uint64_t wanted = strtoull(text, &end, 16);
+    char adt[64];
+    uint64_t wanted = 0;
+    int wanted_ok = !add_on_ecid(&wanted);
     struct buf blob = {0};
     size_t limit = 16u << 20;
     uint64_t ecid = 0;
-    if (cfg.test ? read_file(cfg.adt, &blob, limit) == 0 :
-                   live_adt(adt, sizeof(adt), &limit) == 0 && read_file(adt, &blob, limit) == 0)
-        ecid = adt_ecid((const unsigned char *)blob.data, blob.size);
+    int source = cfg.test ? (access(cfg.adt, F_OK) ? 0 : 1) : live_adt(adt, sizeof(adt), &limit);
+    int adt_identity = -1;
+    if (source == 1) {
+        const char *path = cfg.test ? cfg.adt : adt;
+        if (read_file(path, &blob, limit))
+            source = -1;
+        else
+            adt_identity = adt_ecid((const unsigned char *)blob.data, blob.size, &ecid);
+    }
     free(blob.data);
-    if (ecid)
+    if (adt_identity == 1)
         snprintf(device_ecid, sizeof(device_ecid), "%" PRIx64, ecid);
-    if (!text[0] || *end || errno || !wanted)
-        snprintf(identity_problem, sizeof(identity_problem), "The add-on names no ECID");
-    else if (!ecid)
-        snprintf(identity_problem, sizeof(identity_problem), "This device's ECID could not be read from its ADT");
-    else if (ecid != wanted)
+    if (!wanted_ok)
+        snprintf(identity_problem, sizeof(identity_problem), "The add-on ECID is missing or unprotected");
+    else if (source < 0 || (source == 1 && adt_identity < 0))
+        snprintf(identity_problem, sizeof(identity_problem), "This device's ADT is malformed or ambiguous");
+    else if (adt_identity == 1 && ecid != wanted)
         snprintf(identity_problem, sizeof(identity_problem), "The add-on is for ECID %" PRIx64 ", this device is %" PRIx64,
                  wanted, ecid);
-    else
+    else if ((source == 0 || adt_identity == 0) && !ARM32)
+        snprintf(identity_problem, sizeof(identity_problem), "This device's ECID could not be read from its ADT");
+    else {
+        if (source == 0 || adt_identity == 0)
+            snprintf(device_ecid, sizeof(device_ecid), "%" PRIx64, wanted);
         identity_ok = 1;
+    }
 }
 
 /* --- the disk ------------------------------------------------------------------------------- */
@@ -2886,8 +2972,16 @@ static unsigned current_epoch(void)
  * request, and a request shorter than the host's transfer would end inside a packet and lose the
  * rest of it. So the host may put any number of messages, or parts of them, in one transfer. */
 #define LINK_CHUNK (MAX_PAYLOAD + (64u << 10))
+#define ARM32_LINK_READ (16u << 10)
 static unsigned char link_buffer[LINK_CHUNK];
 static size_t link_start, link_end;
+
+static size_t link_read_size(void)
+{
+    /* The 32-bit boards' DWC2 loses framing with large FunctionFS requests (see ARM32). Their host
+     * keeps each complete frame below this request; other boards keep the protocol-sized one. */
+    return ARM32 ? ARM32_LINK_READ : sizeof(link_buffer);
+}
 
 static void link_drop(void)
 {
@@ -2898,7 +2992,7 @@ static int read_full(int fd, void *data, size_t size)
 {
     for (unsigned char *p = data; size;) {
         if (link_start == link_end) {
-            ssize_t n = read(fd, link_buffer, sizeof(link_buffer));
+            ssize_t n = read(fd, link_buffer, link_read_size());
             if (n < 0 && errno == EINTR)
                 continue;
             if (n <= 0)
@@ -2938,7 +3032,7 @@ static void session(int in)
             answer_error("protocol", "Malformed message header; send SET_INTERFACE to start a fresh session");
             /* The framing is lost: drop everything until the session starts afresh. */
             link_drop();
-            while (current_epoch() == started && read(in, link_buffer, sizeof(link_buffer)) > 0)
+            while (current_epoch() == started && read(in, link_buffer, link_read_size()) > 0)
                 ;
             return;
         }

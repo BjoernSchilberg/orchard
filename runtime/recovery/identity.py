@@ -6,13 +6,21 @@ import re
 import stat
 import uuid
 
-from adt import validate
+from adt import validate_optional
 
 RUN = Path('/run/orchard')
 BOOT_ID = Path('/proc/sys/kernel/random/boot_id')
 MTD = Path('/proc/mtd')
 DEV = Path('/dev')
 COMPATIBLE = Path('/proc/device-tree/compatible')
+ADDON_ECID = Path('/install/ecid')
+# The 32-bit boards (A4 to A6) start Linux through the 32-bit m1n1 route, which publishes no live
+# ADT, so their identity comes from the unit-bound add-on ECID instead.
+MACHINE = os.uname().machine
+
+
+def arm32():
+    return MACHINE.startswith('arm') and not MACHINE.startswith('arm64')
 
 
 def profile():
@@ -23,6 +31,29 @@ def profile():
     return board.split(',', 1)[1]
 
 
+def addon_ecid():
+    """Read the unit ECID sealed into this boot's install add-on."""
+    fd = os.open(ADDON_ECID, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(fd, 'rb') as stream:
+        info = os.fstat(stream.fileno())
+        if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_nlink != 1 or
+                info.st_mode & 0o022):
+            raise ValueError('Install add-on ECID is not protected')
+        raw = stream.read(19)
+    if len(raw) > 18:
+        raise ValueError('Install add-on ECID is oversized')
+    try:
+        text = raw.decode('ascii')
+    except UnicodeDecodeError as error:
+        raise ValueError('Install add-on ECID is not hexadecimal') from error
+    if not re.fullmatch(r'[0-9a-f]{1,16}\n', text):
+        raise ValueError('Install add-on ECID is not hexadecimal')
+    value = int(text, 16)
+    if not value:
+        raise ValueError('Install add-on ECID is zero')
+    return value
+
+
 def cached():
     path = RUN / 'identity.json'
     if not path.exists() and not path.is_symlink():
@@ -31,7 +62,8 @@ def cached():
     if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o077:
         raise ValueError('Device identity record is not protected')
     result = json.loads(path.read_text())
-    if (result.get('profile') != profile() or type(result.get('ecid')) is not int or
+    if (not isinstance(result, dict) or set(result) != {'profile', 'ecid', 'boot_id'} or
+            result.get('profile') != profile() or type(result.get('ecid')) is not int or
             not 0 < result['ecid'] < 2**64 or
             result.get('boot_id') != str(uuid.UUID(BOOT_ID.read_text().strip()))):
         raise ValueError('Device identity record differs from this boot')
@@ -42,19 +74,32 @@ def initialize():
     if cached() is not None:
         raise ValueError('Device identity was already published')
     rows = re.findall(r'^mtd([0-9]+): ([0-9a-fA-F]+) [0-9a-fA-F]+ "adt"$', MTD.read_text(), re.M)
-    if len(rows) != 1:
+    board = profile()
+    if len(rows) > 1 or (not rows and not arm32()):
         raise ValueError('Expected one live ADT MTD entry')
-    number, size = rows[0][0], int(rows[0][1], 16)
-    if not 8 <= size <= 16 * 1024**2:
-        raise ValueError('Live ADT length outside bounds')
-    fd = os.open(DEV / ('mtd' + number), os.O_RDONLY | os.O_NOFOLLOW)
-    with os.fdopen(fd, 'rb') as stream:
-        if not stat.S_ISCHR(os.fstat(stream.fileno()).st_mode):
-            raise ValueError('Live ADT must be an MTD character device')
-        blob = stream.read(size)
-    if len(blob) != size:
-        raise ValueError('Live ADT read was truncated')
-    result = {'profile': profile(), 'ecid': validate(blob),
+    observed = None
+    if rows:
+        number, size = rows[0][0], int(rows[0][1], 16)
+        if not 8 <= size <= 16 * 1024**2:
+            raise ValueError('Live ADT length outside bounds')
+        fd = os.open(DEV / ('mtd' + number), os.O_RDONLY | os.O_NOFOLLOW)
+        with os.fdopen(fd, 'rb') as stream:
+            if not stat.S_ISCHR(os.fstat(stream.fileno()).st_mode):
+                raise ValueError('Live ADT must be an MTD character device')
+            blob = stream.read(size)
+        if len(blob) != size:
+            raise ValueError('Live ADT read was truncated')
+        observed = validate_optional(blob)
+    if arm32():
+        wanted = addon_ecid()
+        if observed is not None and observed != wanted:
+            raise ValueError('Live ADT and install add-on ECIDs differ')
+        ecid = observed if observed is not None else wanted
+    else:
+        if observed is None:
+            raise ValueError('Missing chosen device identity')
+        ecid = observed
+    result = {'profile': board, 'ecid': ecid,
               'boot_id': str(uuid.UUID(BOOT_ID.read_text().strip()))}
     RUN.mkdir(mode=0o700, parents=True, exist_ok=True)
     if RUN.is_symlink():

@@ -34,7 +34,8 @@ class Identity(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         for name,value in (('RUN',self.root/'run'),('DEV',self.root),('MTD',self.root/'mtd'),
-                           ('BOOT_ID',self.root/'boot-id'),('COMPATIBLE',self.root/'compatible')):
+                           ('BOOT_ID',self.root/'boot-id'),('COMPATIBLE',self.root/'compatible'),
+                           ('ADDON_ECID',self.root/'ecid'),('MACHINE','aarch64')):
             patched=patch.object(identity,name,value)
             patched.start()
             self.addCleanup(patched.stop)
@@ -52,8 +53,16 @@ class Identity(unittest.TestCase):
             result=os.stat_result(values)
         return result
 
+    def root_file(self, fd):
+        result = self.original_fstat(fd)
+        values = list(result)
+        values[4] = 0
+        return os.stat_result(values)
+
     def publish_fixture(self):
-        with patch.object(identity.stat,'S_ISCHR',return_value=True):
+        self.original_fstat = os.fstat
+        with patch.object(identity.stat,'S_ISCHR',return_value=True), \
+                patch.object(identity.os,'fstat',side_effect=self.root_file):
             return identity.initialize()
 
     def test_published_record_matches_live_adt_and_is_boot_bound_and_private(self):
@@ -82,6 +91,29 @@ class Identity(unittest.TestCase):
             self.publish_fixture()
         self.assertFalse((identity.RUN/'identity.json').exists())
 
+    def arm32(self):
+        identity.COMPATIBLE.write_bytes(b'apple,p105ap\0apple,s5l8942x\0')
+        patched=patch.object(identity,'MACHINE','armv7l')
+        patched.start()
+        self.addCleanup(patched.stop)
+
+    def test_malformed_or_ambiguous_adt_cannot_reach_the_arm32_fallback(self):
+        self.arm32()
+        identity.ADDON_ECID.write_text('123\n')
+        malformed = (
+            node('device-tree',children=[node('chosen'),node('chosen')]),
+            node('device-tree',children=[node('chosen',[('unique-chip-id',b'123')])]),
+            node('device-tree',children=[node('chosen',[('name',b'again\0')])]),
+            node('device-tree',children=[node('chosen')]) + b'trailing',
+        )
+        for blob in malformed:
+            with self.subTest(bytes=len(blob)):
+                identity.MTD.write_text(f'dev: size erasesize name\nmtd0: {len(blob):08x} 00001000 "adt"\n')
+                (self.root/'mtd0').write_bytes(blob)
+                with self.assertRaises(ValueError):
+                    self.publish_fixture()
+                self.assertFalse((identity.RUN/'identity.json').exists())
+
     def test_unprotected_or_linked_record_is_refused(self):
         identity.RUN.mkdir()
         path=identity.RUN/'identity.json'
@@ -97,9 +129,58 @@ class Identity(unittest.TestCase):
     def test_profile_comes_from_the_board_compatible(self):
         identity.COMPATIBLE.write_bytes(b'apple,j81\0apple,t7001\0')
         self.assertEqual(identity.profile(),'j81')
+        identity.COMPATIBLE.write_bytes(b'apple,p105\0apple,s5l8942x\0')
+        self.assertEqual(identity.profile(),'p105')
         identity.COMPATIBLE.write_bytes(b'raspberrypi,4-model-b\0')
         with self.assertRaisesRegex(ValueError,'Not an Apple board'):
             identity.profile()
+
+    def test_arm32_without_an_adt_ecid_uses_the_protected_unit_add_on(self):
+        self.arm32()
+        blob=node('device-tree',children=[node('chosen')])
+        identity.MTD.write_text(f'dev: size erasesize name\nmtd0: {len(blob):08x} 00001000 "adt"\n')
+        (self.root/'mtd0').write_bytes(blob)
+        identity.ADDON_ECID.write_text('11112222333\n')
+        self.assertEqual(self.publish_fixture(), {'profile':'p105ap','ecid':0x11112222333,'boot_id':BOOT})
+
+    def test_arm32_without_a_live_adt_mtd_uses_the_protected_unit_add_on(self):
+        self.arm32()
+        identity.MTD.write_text('dev: size erasesize name\n')
+        identity.ADDON_ECID.write_text('11112222333\n')
+        self.assertEqual(self.publish_fixture(), {'profile':'p105ap','ecid':0x11112222333,'boot_id':BOOT})
+
+    def test_arm32_refuses_a_conflicting_add_on(self):
+        self.arm32()
+        identity.ADDON_ECID.write_text('999\n')
+        with self.assertRaisesRegex(ValueError,'ECIDs differ'):
+            self.publish_fixture()
+
+    def test_arm32_refuses_an_unprotected_add_on(self):
+        self.arm32()
+        identity.ADDON_ECID.write_text('123\n')
+        identity.ADDON_ECID.chmod(0o666)
+        with self.assertRaisesRegex(ValueError,'not protected'):
+            self.publish_fixture()
+
+    def test_a_64_bit_board_cannot_use_the_unit_bound_fallback(self):
+        identity.MTD.write_text('dev: size erasesize name\n')
+        identity.ADDON_ECID.write_text('123\n')
+        with self.assertRaisesRegex(ValueError,'one live ADT'):
+            self.publish_fixture()
+
+    def test_arm32_fallback_requires_the_add_on_ecid(self):
+        self.arm32()
+        identity.MTD.write_text('dev: size erasesize name\n')
+        with self.assertRaises(OSError):
+            self.publish_fixture()
+
+    def test_missing_adt_ecid_remains_invalid_on_other_boards(self):
+        blob=node('device-tree',children=[node('chosen')])
+        identity.MTD.write_text(f'dev: size erasesize name\nmtd0: {len(blob):08x} 00001000 "adt"\n')
+        (self.root/'mtd0').write_bytes(blob)
+        identity.ADDON_ECID.write_text('123\n')
+        with self.assertRaisesRegex(ValueError,'Missing chosen'):
+            self.publish_fixture()
 
     def test_gadget_publishes_identity_before_binding_usb(self):
         source=(ROOT/'boot/initramfs/recovery/usb-gadget').read_text()

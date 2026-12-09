@@ -53,12 +53,26 @@ The interface is vendor-specific, so macOS, Linux and Windows (WinUSB) let a
 user-space host claim it without a driver. The host checks the ECID in the
 serial number before claiming it, and again in `Info`.
 
-The serial number repeats the add-on's ECID; `Info.ecid` is the device's own,
-which the receiver reads from the live Apple device tree (the MTD named
-`adt`, `/chosen/unique-chip-id`, as the recovery's `identity.py`). If it
-can't be read or differs from `install/ecid`, the receiver is `failed` with
-`wrong-device` from the start and answers every request but `Info` with
-`wrong-device`.
+The serial number repeats the add-on's ECID. Normally `Info.ecid` is the
+device's own, which the receiver reads from the live Apple device tree (the
+MTD named `adt`, `/chosen/unique-chip-id`, as the recovery's `identity.py`).
+On the 32-bit boards (A4 to A6) a valid ADT may have one `chosen` node
+without that property, and the 32-bit m1n1 route does not yet publish its live
+ADT as an MTD. In either case, the receiver uses the protected ECID bound into
+this unit's one-boot add-on.
+The host obtains that ECID from the selected DFU unit before it assembles the
+add-on. A malformed or ambiguous readable ADT is refused. If the ADT carries
+an ECID, it has to match `install/ecid`. The 64-bit boards always require their
+live ADT identity. An
+identity failure leaves the receiver `failed` with `wrong-device` from the
+start and answers every request but `Info` with `wrong-device`.
+
+Before the recovery USB gadget is bound, `identity.py` applies the same 32-bit
+rule and publishes `/run/orchard/identity.json`. The add-on ECID must be a
+protected root-owned regular file. The record binds the host-selected unit to
+the current kernel boot ID. It proves the same one-boot add-on and recovery
+boot as the direct USB receiver; when no ADT MTD exists it is not an
+independent device-side ECID measurement.
 
 ### Sessions
 
@@ -72,7 +86,10 @@ A host that re-attaches after a lost link does the same.
 The device reads whole transfers and takes the messages out of them, so the
 host may split or combine messages in its transfers however it likes (a header
 and its payload in one transfer, several messages in one, or a message over
-several) and needs no zero-length packets.
+several) and needs no zero-length packets. The 32-bit boards use 16 KiB OUT
+read requests, because their DWC2 USB controller loses framing with larger
+ones, and the host keeps each transfer below that bound. The 64-bit boards keep
+the protocol-sized OUT request.
 Every message the device sends is one transfer that ends in a short packet
 (a JSON payload is padded with one space when header and payload would fill
 whole 64-byte packets), so a host reading into a large buffer gets each
