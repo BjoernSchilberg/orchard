@@ -3,7 +3,7 @@
 
 A distribution names an orchard version and takes its kernels, loaders and
 install tools from these files, so it publishes only its root. Files are named
-relative to wherever platforms.toml was fetched from, because a nightly's tag
+relative to wherever platforms.toml was fetched from, because a dev build's tag
 isn't known while it is built.
 
 One index per root architecture: platforms.toml for arm64 roots, and next to

@@ -14,7 +14,7 @@ rootfs/
 orchard run charger-001
 ```
 
-That needs no checkout: it builds the newest nightly's copy of this example.
+That needs no checkout: it builds the newest dev build's copy of this example.
 In a checkout, `orchard run ./charger-001` (or `orchard run` in this
 directory) builds yours.
 

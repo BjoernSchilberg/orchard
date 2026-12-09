@@ -484,7 +484,7 @@ is missing or empty.
 ### Simulator
 
 - The simulator starts the GPU desktop again, with its animations (on
-  software OpenGL), and stays on the newest Omarchy A nightly: starting it
+  software OpenGL), and stays on the newest Omarchy A dev build: starting it
   updates it the way a tablet updates, usually in under a minute, instead of
   rebuilding the disk from a 700 MB download. It no longer crashes on the
   iPhone frame, shows no placeholder text before the desktop, and no longer
@@ -501,6 +501,9 @@ is missing or empty.
   and a local build installs with `orchard install
   out/releases/VERSION/index.toml`; Omarchy A and Minimal Linux no longer
   write one beside a local build.
+- "Nightly" is retired: the newest dev build is named by the release `dev`
+  (`dev/latest.json`), the name distributions build with
+  (`HARDWARE_TAG=dev`).
 
 ## [0.3.24] - 2026-12-05
 

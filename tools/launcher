@@ -1,6 +1,6 @@
 #!/bin/sh
 # The last version of the launcher that ran orchard's Python tool from the
-# newest nightly. `orchard` is one program now, from OrchardLinux/tools; an
+# newest dev build. `orchard` is one program now, from OrchardLinux/tools; an
 # installed copy of this launcher replaces itself with this text and says so.
 echo 'orchard: the orchard command is a program of its own now. Install it:' >&2
 echo '  curl -fsSL https://raw.githubusercontent.com/OrchardLinux/tools/main/install.sh | sh' >&2

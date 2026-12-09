@@ -71,7 +71,7 @@ is yours to fix. Don't compare against main.
 ## Which orchard runs
 
 - `orchard` on PATH is the Rust command line from OrchardLinux/tools. Alone
-  it builds from the newest nightly's recipes and board data, whatever the
+  it builds from the newest dev build's recipes and board data, whatever the
   current directory.
 - To run the code of a checkout or worktree, call its own launcher by path:
   `/path/to/checkout/bin/orchard build …`. Nothing else selects a checkout.
@@ -153,7 +153,7 @@ builds and can hang the VM. Treat space as scarce and time as scarce too:
   directories (the shared cache and the store) under 20 GiB by deleting the
   least recently used entries Orchard can make again
   (`ORCHARD_CACHE_BUDGET_GB`; 0 turns it off).
-- **Prefer reuse to copies:** a published nightly component over a local
+- **Prefer reuse to copies:** a published dev build component over a local
   build, one worktree over several, a pointer over a duplicate.
 - Inside `~/.cache/orchard`, delete through `orchard cache` (or ask), never
   by editing its trees or bare repositories.

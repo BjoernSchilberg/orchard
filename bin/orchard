@@ -5,7 +5,7 @@
 #   bin/orchard ARGS          orchard ARGS, on this checkout
 #   bin/orchard python ARGS   Python in this checkout's environment (uv)
 #
-# The `orchard` on PATH alone uses the newest nightly's recipes and data.
+# The `orchard` on PATH alone uses the newest dev build's recipes and data.
 set -eu
 
 script=$0

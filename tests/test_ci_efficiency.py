@@ -48,10 +48,10 @@ class CIEfficiency(unittest.TestCase):
         for name in ('release', 'dev'):
             self.assertIn('assets', re.search(r'^    needs: (.*)$', job(workflow, name), re.M).group(1))
 
-    def test_kernel_job_reuses_the_nightly_or_compiles_with_the_kept_compiler_cache(self):
+    def test_kernel_job_reuses_the_dev_build_or_compiles_with_the_kept_compiler_cache(self):
         body = job((ROOT / '.github/workflows/build.yml').read_text(), 'kernel')
         self.assertIn('python3 ci/reuse_kernel.py "$PLATFORM" --output out', body)
-        # Everything after the question compiles only when the nightly had no answer
+        # Everything after the question compiles only when the dev build had no answer
         # (toolchain, saved or read-only compiler cache, build, archive).
         self.assertEqual(body.count("if: steps.reuse.outputs.reused == ''"), 5)
         self.assertIn('path: out/cache/ccache/kernel', body)
@@ -124,7 +124,6 @@ class CIEfficiency(unittest.TestCase):
         self.assertNotIn('gh workflow run', release)
         self.assertNotIn('/dispatches', release)
         self.assertNotIn('DISPATCH_TOKEN', release)
-        self.assertNotIn('nightly=true', release)
         # A push to main is never cancelled by the next one: it may be releasing.
         self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", workflow)
         # Arm64 Mac runners drop jobs queued for 15 minutes.

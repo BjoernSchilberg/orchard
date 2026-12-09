@@ -11,7 +11,7 @@ It builds for every A8 board: the iPod touch 6 (`n102`, where the GPU has been t
 
 ## Build
 
-Use the `orchard` launcher of this checkout (`bin/orchard`): the nightly `orchard` on PATH does not carry
+Use the `orchard` launcher of this checkout (`bin/orchard`): the `orchard` on PATH does not carry
 the A8 GPU patches. `BOARD` below is one of the boards above.
 
 1. Kernel: `bin/orchard build examples/minimal-boot --device BOARD`. This builds the apple-4k kernel in

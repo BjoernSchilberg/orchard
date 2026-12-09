@@ -56,7 +56,7 @@ release's platform layer by checksum and installs it unchanged, with pacman
 hooks, or apk pre-upgrade and pre-deinstall scripts and a trigger, that run
 `boot-entries`. Its version is the orchard release's (`0.4.0-1`, apk
 `0.4.0-r0`); a release of orchard is a version bump of those recipes, and
-nightlies publish nothing. orchard itself publishes only the neutral layer. A
+dev builds publish nothing. orchard itself publishes only the neutral layer. A
 system installed before kernel packages switches once with
 `pacman -S --overwrite '/usr/*' linux-orchard-PLATFORM` or
 `apk add linux-orchard-PLATFORM`.

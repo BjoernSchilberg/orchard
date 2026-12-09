@@ -5,7 +5,7 @@ How the 32-bit platform works as a whole, boot chain to install, is in
 
 m1n1 has a 32-bit build for Apple's ARMv7 chips (A5, A5X, A6, A6X), from the
 same source as the 64-bit one ([OrchardLinux/m1n1](https://github.com/OrchardLinux/m1n1)).
-`boot/m1n1/build` makes it as `m1n1-armv7.macho` and the nightly publishes it.
+`boot/m1n1/build` makes it as `m1n1-armv7.macho` and the dev builds publish it.
 The goal is one boot chain: on every board Apple's boot stage starts m1n1 and
 m1n1 starts Linux, with the same USB proxy, boot entries and splash. Like the
 64-bit m1n1 it is one binary for all its boards; what differs comes from the

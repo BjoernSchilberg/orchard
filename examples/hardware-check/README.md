@@ -20,7 +20,7 @@ orchard run hardware-check               # builds what is missing, then boots
 orchard shell                            # or: screen /dev/cu.usbmodem* 115200
 ```
 
-`orchard run hardware-check` needs no checkout: it builds the newest nightly's
+`orchard run hardware-check` needs no checkout: it builds the newest dev build's
 copy of this example. In a checkout, `orchard run ./hardware-check` (or
 `orchard run` in this directory) builds yours.
 

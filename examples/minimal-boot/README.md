@@ -8,7 +8,7 @@ No build/run wrapper scripts or example registration.
 orchard run minimal-boot
 ```
 
-That needs no checkout: it builds the newest nightly's copy of this example.
+That needs no checkout: it builds the newest dev build's copy of this example.
 In a checkout, `orchard run ./minimal-boot` (or `orchard run` in this
 directory) builds yours.
 

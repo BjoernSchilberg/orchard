@@ -1,4 +1,4 @@
-"""ci/reuse_kernel.py: a kernel job takes the nightly's kernel only for the same sources and build scripts."""
+"""ci/reuse_kernel.py: a kernel job takes the dev build's kernel only for the same sources and build scripts."""
 import hashlib
 import importlib.util
 import io
@@ -16,7 +16,7 @@ spec.loader.exec_module(reuse_kernel)
 
 published = reuse_kernel.keys
 
-TAG = 'nightly-20260101-000000000000'
+TAG = 'dev-20260101.0000'
 BASE = 'https://example.invalid/download'
 
 
@@ -61,7 +61,7 @@ class ReuseKernel(unittest.TestCase):
 
     def run_reuse(self):
         def fetch(url, limit=None):
-            if url == f'{BASE}/nightly/latest.json':
+            if url == f'{BASE}/dev/latest.json':
                 return json.dumps({'name': TAG}).encode()
             name = url.removeprefix(f'{BASE}/{TAG}/')
             if name not in self.assets:
@@ -110,9 +110,9 @@ class ReuseKernel(unittest.TestCase):
         self.assets[published.KEYS] += b' '
         self.refused('does not match its SHA256SUMS')
 
-    def test_no_nightly_compiles(self):
+    def test_no_dev_build_compiles(self):
         del self.assets[published.SUMS]
-        self.refused('no nightly to ask')
+        self.refused('no dev build to ask')
 
     def test_every_guarded_script_exists_or_is_a_directory_that_may_appear(self):
         for name in reuse_kernel.GUARDED:

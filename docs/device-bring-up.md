@@ -73,7 +73,7 @@ cd orchard/examples/minimal-boot
 ```
 
 `bin/orchard` runs this checkout's code and device data; plain `orchard` uses
-the newest nightly's. A RAM boot writes nothing to the device. The first build
+the newest dev build's. A RAM boot writes nothing to the device. The first build
 compiles Linux, which takes a while; later ones reuse it. `orchard build
 --explain` prints what a build ran.
 

@@ -115,7 +115,7 @@ class Publishing(unittest.TestCase):
         return output, tomllib.loads((output / 'release.toml').read_text())
 
     def test_orchards_files_are_linked_and_not_copied(self):
-        base = 'https://github.com/OrchardLinux/orchard/releases/download/nightly-1'
+        base = 'https://github.com/OrchardLinux/orchard/releases/download/dev-20260101.0000'
         output, hosted = self.stage(base)
         self.assertEqual(hosted['m1n1']['url'], base + '/m1n1.bin')
         self.assertEqual(hosted['platforms']['apple-16k']['layer']['url'], base + '/platform-apple-16k.tar.gz')

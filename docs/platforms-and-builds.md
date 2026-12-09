@@ -230,7 +230,7 @@ prints. The script's own steps are the distribution's
 
 1. **Done:** assembly as a standalone script (`assemble.py`, by hand in
    docs/ram-development.md), `--explain` for RAM payloads, one m1n1.
-2. Published components (nightlies), so a distribution build needs neither a
+2. Published components (dev builds), so a distribution build needs neither a
    kernel compile nor the CLI.
 3. The orchard internals the distributions import become producers with file
    contracts (`platform.kernel()`, `prepare_shared()`, `orchard.image.*`),

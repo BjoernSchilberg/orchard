@@ -1,6 +1,6 @@
 #!/bin/sh
-# Brings the running simulator to the newest Omarchy A nightly the way a
-# tablet updates: pacman -Syu in the guest (the release's own [omarchy-a-nightly]
+# Brings the running simulator to the newest Omarchy A dev build the way a
+# tablet updates: pacman -Syu in the guest (its [orchard-edge]
 # repository and the rest), usually only the omarchy-a package, under a minute.
 # Then the desktop starts anew. No disk is rebuilt and nothing is downloaded
 # twice; simulator/setup --replace is only for a disk that is broken.
@@ -44,7 +44,7 @@ if ! guest 'test -f /etc/pacman.d/hooks/orchard-simulator-gpu.hook' 2>/dev/null;
     printf '%s\n' "$PASSWORD" | guest "sudo -S -p '' install -D -m 0644 /tmp/orchard-simulator-gpu.hook /etc/pacman.d/hooks/orchard-simulator-gpu.hook"
 fi
 
-newest=$(curl -fsSL --max-time 10 https://github.com/OrchardLinux/omarchy-a/releases/download/nightly/latest.json |
+newest=$(curl -fsSL --max-time 10 https://github.com/OrchardLinux/omarchy-a/releases/download/dev/latest.json |
     python3 -c 'import json, sys; print(json.load(sys.stdin)["name"])')
 echo "Updating to Omarchy A $newest"
 # Sleep is held off while pacman runs: a guest that suspends mid-download breaks it.

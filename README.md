@@ -89,7 +89,7 @@ key each boot; to trust a new boot, remove the old address with
 
 The `orchard` command is a program of its own, from
 [OrchardLinux/tools](https://github.com/OrchardLinux/tools); this repository is
-its data: the recipes, producers and board descriptions. It builds from the newest nightly's recipes and board
+its data: the recipes, producers and board descriptions. It builds from the newest dev build's recipes and board
 data (`orchard data update` fetches them). To work on orchard itself, run a
 checkout's own `bin/orchard` by its path: it is the same command on that
 checkout's recipes and data, from any directory. `bin/orchard python …`
