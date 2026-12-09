@@ -1,6 +1,8 @@
 """Validate an Apple device tree and extract its unique chosen ECID."""
 import struct
 
+MTD_PAGE = 16 * 1024
+
 
 def validate_optional(blob):
     """Validate an ADT and return its chosen ECID, or None when it is absent."""
@@ -56,7 +58,9 @@ def validate_optional(blob):
             node(depth + 1, path)
         return name
 
-    if node(0) != b'device-tree' or position != len(blob):
+    # m1n1 publishes the ADT MTD rounded up to a page (16 KiB on arm64, 4 KiB on the 32-bit
+    # boards): the tree ends inside the MTD's last page, and what follows it is not tree.
+    if node(0) != b'device-tree' or len(blob) - position >= MTD_PAGE:
         raise ValueError('Unexpected ADT root')
     if chosen_nodes != 1 or len(device_ids) > 1 or (device_ids and not device_ids[0]):
         raise ValueError('Ambiguous device identity in ADT')

@@ -104,7 +104,7 @@ class Identity(unittest.TestCase):
             node('device-tree',children=[node('chosen'),node('chosen')]),
             node('device-tree',children=[node('chosen',[('unique-chip-id',b'123')])]),
             node('device-tree',children=[node('chosen',[('name',b'again\0')])]),
-            node('device-tree',children=[node('chosen')]) + b'trailing',
+            node('device-tree',children=[node('chosen')]) + bytes(16 * 1024),
         )
         for blob in malformed:
             with self.subTest(bytes=len(blob)):
@@ -113,6 +113,17 @@ class Identity(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.publish_fixture()
                 self.assertFalse((identity.RUN/'identity.json').exists())
+
+    def test_the_live_adt_mtd_is_page_rounded(self):
+        # m1n1 publishes the ADT as an MTD rounded up to 16 KiB on arm64; the bytes after the
+        # tree are whatever follows it in memory (orchard#700 refused every arm64 device here).
+        blob=node('device-tree',children=[node('chosen',[('unique-chip-id',(123).to_bytes(8,'little'))])])
+        padded=blob+b'\xa5'*(-len(blob)%(16*1024))
+        identity.MTD.write_text(f'dev: size erasesize name\nmtd0: {len(padded):08x} 00001000 "adt"\n')
+        (self.root/'mtd0').write_bytes(padded)
+        self.original_lstat=Path.lstat
+        with patch.object(Path,'lstat',lambda path: self.owner(path)):
+            self.assertEqual(self.publish_fixture()['ecid'],123)
 
     def test_unprotected_or_linked_record_is_refused(self):
         identity.RUN.mkdir()
