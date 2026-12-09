@@ -18,6 +18,10 @@ is missing or empty.
   has booted it yet), and the Apple TV (3rd generation) and its Rev A (J33,
   J33i) and the Apple TV 4K (2nd generation) (J305) are recognised in DFU
   mode, with their identity from Apple's restore images and updates.
+- iPod touch: the catalog knows every iPod touch with an A5 to A13 chip.
+  The iPod touch 7 (N112) gets a build (its device tree is in the kernel;
+  nobody has booted it yet), and the iPod touch 5 (N78) is recognised in
+  DFU mode, with its identity from Apple's restore images.
 - Every board lists Apple's model numbers (the A-number on the back, such
   as A1600 for the iPad mini 3 Wi-Fi + Cellular), on its device page and in
   the catalog the website reads, so an owner can find their device by the

@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "device": "iPod5,1",
+  "ipsw": {
+    "version": "8.4.1",
+    "build": "12H321",
+    "url": "https://secure-appldnld.apple.com/ios8.4.1/031-31324-20150812-5AAFE21E-3C90-11E5-BEE3-6A1C3A53DB92/iPod5,1_8.4.1_12H321_Restore.ipsw",
+    "bytes": 1555004920,
+    "sha256": "54f66361e9699d60909241eec550082a6692f0c41494bc7807518e812f2e32eb"
+  },
+  "inputs": {
+    "DeviceTree.img3": {
+      "ipsw": {
+        "zip": "Firmware/all_flash/all_flash.n78ap.production/DeviceTree.n78ap.img3"
+      },
+      "sha256": "2db638f8beecd5545e15c11e079580ebe5f94ad526e6c6b784c538a2a396c6e1"
+    }
+  },
+  "outputs": []
+}

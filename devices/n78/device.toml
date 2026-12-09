@@ -1,0 +1,63 @@
+# iPod touch 5 (N78): identity from public sources. Chip and board from
+# api.ipsw.me and the BuildManifest of the 8.4.1 (12H321) IPSW
+# (ApChipID 0x8942, ApBoardID 0x00, DeviceClass n78ap); the 6.1.3, 7.1.2 and
+# 9.3.5 BuildManifests have the same single board, so there is no separate N78a.
+# Apple's tech specs (https://support.apple.com/en-us/112021) give a Retina
+# Multi-Touch display, three-axis gyro, accelerometer, two cameras, Wi-Fi,
+# Bluetooth 4.0, speaker, microphone, headphone jack and Lightning.
+# OrchardLinux/linux has no device tree for it (the closest A5 tree is
+# s5l8942x-p105 on armv7), so Orchard does not build for it yet; no boot has
+# been tried.
+schema = 1
+kind = "hardware.device"
+
+[device]
+profile = "n78"
+name = "iPod touch 5"
+apple_products = ["iPod5,1"]
+# Apple's page lists A1421 (2012, 2013) and A1509 (16 GB, 2013 and 2014) for the 5th generation;
+# every BuildManifest has one board for iPod5,1, so this board lists both.
+model_numbers = ["A1421", "A1509"]
+
+[match.dfu]
+chip = 0x8942
+board = 0x00
+
+[boot]
+methods = ["ibss-m1n1"] # the 32-bit route of every A5 (routes.toml); not tried on this board
+entries = ["pico-checkm8", "kdfu"]
+
+[firmware]
+recipe = "firmware.json" # Pins the 8.4.1 (12H321) IPSW, the A5's reference build; converts nothing until bring-up needs it.
+
+# States: working, untested, missing, none (features.toml). No device tree, so no
+# driver binds: what the iPod has is "missing", what it lacks "none".
+[features]
+display = "missing"
+screen_off = "missing"
+backlight = "missing"
+gpu_desktop = "missing"
+touch = "missing"
+buttons = "missing"
+accelerometer = "missing"
+gyroscope = "missing"
+light_sensor = "none" # Apple's tech specs list only the gyro and accelerometer
+touch_id = "none"
+storage_read = "missing"
+storage_write = "missing"
+wifi = "missing"
+bluetooth_input = "missing"
+bluetooth_audio = "missing"
+cellular = "none"
+battery = "missing"
+charging = "missing"
+charging_control = "missing"
+suspend = "missing"
+resume = "missing"
+usb_serial = "missing"
+usb_network = "missing"
+usb_host = "missing"
+audio_output = "missing"
+audio_input = "missing"
+camera = "missing"
+video_decode_hevc = "missing"

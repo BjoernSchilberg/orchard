@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "device": "iPod5,1",
+  "firmware": [
+    {
+      "ipsw": {
+        "version": "8.4.1",
+        "build": "12H321",
+        "url": "https://secure-appldnld.apple.com/ios8.4.1/031-31324-20150812-5AAFE21E-3C90-11E5-BEE3-6A1C3A53DB92/iPod5,1_8.4.1_12H321_Restore.ipsw",
+        "bytes": 1555004920,
+        "sha256": "54f66361e9699d60909241eec550082a6692f0c41494bc7807518e812f2e32eb"
+      },
+      "selected_by": "chip-reference",
+      "inputs": {
+        "BuildManifest.plist": {
+          "ipsw": {
+            "zip": "BuildManifest.plist"
+          },
+          "sha256": "082fbc81d003d807963de22f7c06aa02651387ea4d415bbdda0c7b275478737e"
+        },
+        "iBSS": {
+          "ipsw": {
+            "zip": "Firmware/dfu/iBSS.n78.RELEASE.dfu"
+          },
+          "sha256": "9c2d88b957607d56137f48fa280602685f2e014f5a3d18a249cc0e0137558f1c"
+        },
+        "iBEC": {
+          "ipsw": {
+            "zip": "Firmware/dfu/iBEC.n78.RELEASE.dfu"
+          },
+          "sha256": "c520fc6ea3aeb3b409aff3e0276b7d64e62e1168a73af7eb56412cd1d8e4e34e"
+        },
+        "DeviceTree": {
+          "ipsw": {
+            "zip": "Firmware/all_flash/all_flash.n78ap.production/DeviceTree.n78ap.img3"
+          },
+          "sha256": "2db638f8beecd5545e15c11e079580ebe5f94ad526e6c6b784c538a2a396c6e1"
+        }
+      }
+    }
+  ],
+  "methods": {}
+}

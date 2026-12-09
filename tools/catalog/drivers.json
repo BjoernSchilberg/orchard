@@ -927,6 +927,17 @@
       "touch",
       "wifi"
     ],
+    "n112": [
+      "accelerometer",
+      "backlight",
+      "buttons",
+      "gyroscope",
+      "storage_read",
+      "storage_write",
+      "usb_network",
+      "usb_serial",
+      "video_decode_hevc"
+    ],
     "n51": [
       "accelerometer",
       "audio_input",

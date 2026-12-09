@@ -57,6 +57,7 @@ Every device Orchard installs on. ✅ works · ❌ doesn't work yet · – no su
 | [iPhone 7 (Qualcomm)](devices/d10.md) | A10 | ✅ | ✅ | ✅ | ✅ | 🤔 | ✅ | ✅ | ✅ | ✅ | [paulscalise1](https://github.com/paulscalise1), [Yojx21](https://github.com/Yojx21) |
 | [iPhone 7 Plus (Intel)](devices/d111.md) | A10 | ✅ | 🤔 | ✅ | ✅ | 🤔 | 🤔 | ✅ | 🤔 | ✅ | [tisDDM](https://github.com/tisDDM), [kfei](https://github.com/kfei) |
 | [iPhone 7 Plus (Qualcomm)](devices/d11.md) | A10 | 🤔 | 🤔 | 🤔 | 🤔 | 🤔 | 🤔 | 🤔 | 🤔 | 🤔 | – |
+| [iPod touch 7](devices/n112.md) | A10 | 🤔 | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ | 🤔 | ❌ | – |
 | [Apple TV 4K (1st generation)](devices/j105a.md) | A10X | 🤔 | ❌ | – | ❌ | 🤔 | ❌ | – | 🤔 | – | [Nokiazg](https://github.com/Nokiazg) |
 | [iPad Pro (10.5-inch, Cellular)](devices/j208.md) | A10X | ✅ | ✅ | ✅ | 🤔 | 🤔 | 🤔 | 🤔 | 🤔 | 🤔 | [nickpstone](https://github.com/nickpstone) |
 | [iPad Pro (10.5-inch, Wi-Fi)](devices/j207.md) | A10X | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | [grierj](https://github.com/grierj), [neatsorg](https://github.com/neatsorg) |
@@ -96,7 +97,7 @@ Which A9 do I have? iOS doesn't show it. In DFU mode, `orchard install` names th
 | Chip | SoC | CPID | Core | Page size | Platform | Stages | GPU (dEQP) | Boards | In build | Device tree |
 | --- | --- | --- | --- | ---: | --- | --- | --- | ---: | ---: | ---: |
 | A5 | S5L8940X | `0x8940` | – | – | apple-armv7 | iBSS + iBEC | – | 4 | 1 | 1 |
-| A5 | S5L8942X | `0x8942` | – | – | apple-armv7 | iBSS + iBEC | – | 5 | 1 | 1 |
+| A5 | S5L8942X | `0x8942` | – | – | apple-armv7 | iBSS + iBEC | – | 6 | 1 | 1 |
 | A5 | S5L8947X | `0x8947` | – | – | – | – | – | 1 | 0 | 0 |
 | A5X | S5L8945X | `0x8945` | – | – | apple-armv7 | iBSS + iBEC | – | 3 | 2 | 2 |
 | A6 | S5L8950X | `0x8950` | – | – | apple-armv7 | iBSS + iBEC | – | 4 | 1 | 2 |
@@ -107,7 +108,7 @@ Which A9 do I have? iOS doesn't show it. In DFU mode, `orchard install` names th
 | A9 | S8000 | `0x8000` | twister | 16384 | apple-16k | iBSS + iBEC | – | 5 | 5 | 5 |
 | A9 | S8003 | `0x8003` | twister | 16384 | apple-16k | iBSS + iBEC | – | 5 | 5 | 5 |
 | A9X | S8001 | `0x8001` | twister | 16384 | apple-16k | iBSS + iBEC | – | 4 | 4 | 4 |
-| A10 | T8010 | `0x8010` | hurricane | 16384 | apple-16k | iBSS | – | 8 | 8 | 8 |
+| A10 | T8010 | `0x8010` | hurricane | 16384 | apple-16k | iBSS | – | 9 | 9 | 9 |
 | A10X | T8011 | `0x8011` | hurricane | 16384 | apple-16k | iBSS | – | 5 | 5 | 5 |
 | A11 | T8015 | `0x8015` | monsoon | 16384 | apple-16k | iBSS | – | 6 | 6 | 6 |
 | A12 | T8020 | `0x8020` | vortex | 16384 | apple-16k | iBSS | – | 11 | 10 | 10 |
@@ -124,6 +125,7 @@ Which A9 do I have? iOS doesn't show it. In DFU mode, `orchard install` names th
 | A5 | iPhone 4s | `n94` | iPhone4,1 | known | – | ibss-m1n1 | – | – | 12H321 |
 | A5 | Apple TV (3rd generation) | `j33` | AppleTV3,1 | known | – | ibss-m1n1 | yes | – | 12H523 |
 | A5 | iPad 2 (Mid 2012) | `k93a` | iPad2,4 | known | – | ibss-m1n1 | – | – | 12H321 |
+| A5 | iPod touch 5 | `n78` | iPod5,1 | known | – | ibss-m1n1 | yes | – | 12H321 |
 | A5 | iPad mini 1 (Wi-Fi) | `p105` | iPad2,5 | supported | yes | ibss-m1n1, jailbreak-kdfu, recovery-autogo | yes | yes | 12H321 |
 | A5 | iPad mini (GSM) | `p106` | iPad2,6 | known | – | ibss-m1n1 | – | – | 12H321 |
 | A5 | iPad mini (Global) | `p107` | iPad2,7 | known | – | ibss-m1n1 | – | – | 12H321 |
@@ -179,6 +181,7 @@ Which A9 do I have? iOS doesn't show it. In DFU mode, `orchard install` names th
 | A10 | iPad 7 (Cellular) | `j172` | iPad7,12 | supported | yes | checkm8-pongo | yes | yes | 21H16 |
 | A10 | iPad 6 (Wi-Fi) | `j71b` | iPad7,5 | supported | yes | checkm8-pongo | yes | yes | 21H461 |
 | A10 | iPad 6 (Cellular) | `j72b` | iPad7,6 | supported | yes | checkm8-pongo | yes | yes | 21H461 |
+| A10 | iPod touch 7 | `n112` | iPod9,1 | supported | yes | checkm8-pongo | yes | yes | 19H422 |
 | A10X | Apple TV 4K (1st generation) | `j105a` | AppleTV6,2 | supported | yes | checkm8-pongo | yes | yes | – |
 | A10X | iPad Pro 2 (12.9-inch, Wi-Fi) | `j120` | iPad7,1 | supported | yes | checkm8-pongo | yes | yes | 21H461 |
 | A10X | iPad Pro 2 (12.9-inch, Cellular) | `j121` | iPad7,2 | supported | yes | checkm8-pongo | yes | yes | 21H461 |

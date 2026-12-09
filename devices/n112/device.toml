@@ -1,0 +1,70 @@
+# iPod touch 7 (N112): identity from public sources. Chip and board from
+# api.ipsw.me and the BuildManifest of the iOS 15.8.8 (19H422) IPSW
+# (ApChipID 0x8010, ApBoardID 0x16, DeviceClass n112ap); the A10 Fusion,
+# three-axis gyro, accelerometer, cameras, Wi-Fi, Bluetooth, speaker, microphone
+# and headphone jack from Apple's tech specs (https://support.apple.com/en-us/111961).
+# Its device tree is in OrchardLinux/linux (arm64: dts: apple: t8010-n112). It
+# has the iPhone 7's chip (T8010); the closest boards are the iPhone 7 and 7 Plus
+# (t8010-7.dtsi, t8010-d10/d101/d11/d111), whose iPhone parts (cellular, Touch ID,
+# light sensor) the iPod lacks. No N112 has booted Orchard yet.
+schema = 1
+kind = "hardware.device"
+
+[device]
+profile = "n112"
+name = "iPod touch 7"
+apple_products = ["iPod9,1"]
+model_numbers = ["A2178"]
+dt_compatible = ["apple,n112"]
+
+[match.dfu]
+chip = 0x8010
+board = 0x16
+
+[boot]
+methods = ["checkm8-pongo"] # palera1n's device list (README, Device Support) has the iPod touch (7th generation).
+
+[kernel]
+platform = "apple-16k"
+dtb = "t8010-n112" # arch/arm64/boot/dts/apple/<dtb>.dtb
+
+[firmware]
+recipe = "firmware.json" # Pins this board's public IPSW; converts nothing until bring-up needs it.
+
+[support]
+status = "supported"
+
+# States: working, untested, missing, none (features.toml). Nothing here has run on
+# this board with Orchard: "untested" means a driver binds in its device tree
+# (t8010-n112, read from the 7.3.0-rc1 apple-16k kernel: tools/catalog/drivers.json)
+# or, for the display and sleep, what the other A10 boards have. Hardware named in a
+# comment is from the ADT in the 19H422 IPSW (DeviceTree.n112ap).
+[features]
+display = "untested" # boot framebuffer (simpledrm), filled in by the loader
+screen_off = "missing" # no panel node in its device tree yet (the iPhone 7's is in t8010-7.dtsi)
+backlight = "untested" # DWI, shared A10 file; the ADT has an LM3534
+gpu_desktop = "missing" # the A10 GPU node is in t8010.dtsi, but this board's firmware recipe has no GPU firmware yet
+touch = "missing" # ADT multi-touch (profile n102); no node in its device tree yet
+buttons = "untested" # gpio-keys: Home, power and both volume buttons
+accelerometer = "missing" # the report counts the AOP's accel node, but the AOP stays disabled here (only t8010-7.dtsi enables it)
+gyroscope = "missing" # as the accelerometer
+light_sensor = "none" # Apple's tech specs list only the gyro and accelerometer; the ADT has no light sensor
+touch_id = "none"
+storage_read = "untested" # shared A10 file
+storage_write = "untested"
+wifi = "missing" # ADT wlan bcm4345 on PCIe; no Wi-Fi node in its device tree yet
+bluetooth_input = "missing"
+bluetooth_audio = "missing"
+cellular = "none"
+battery = "missing" # ADT gas gauge bq27540 (HDQ); no node yet
+charging = "missing" # ADT SN2400 charger; no node yet
+charging_control = "missing"
+suspend = "untested"
+resume = "untested"
+usb_serial = "untested" # dwc2 gadget
+usb_network = "untested"
+usb_host = "missing"
+audio_output = "missing" # ADT CS35L19 speaker amplifier; no node yet
+audio_input = "missing" # ADT CS42L81 codec; no node yet
+camera = "missing" # ADT ISP; not enabled in its device tree
+video_decode_hevc = "untested" # VXD, on for every A10 (t8010-common.dtsi)
