@@ -13,11 +13,21 @@ is missing or empty.
 
 ### Devices
 
+- iPhone 7 and 7 Plus: the Home button works. It is a force sensor, not a
+  real button, and the kernel now reads it and reports presses as Home, the
+  same key every other board's Home button sends. Tested on an iPhone 7
+  (Paul Scalise).
+- iPhone 5: the kernel reads the chip's die temperatures and the power
+  chip's temperature sensors (battery and others), and limits the CPU at
+  103 °C and shuts the phone down at 105 °C, before heat can damage it.
+  Tested on an iPhone 5 (Berkay Kösebay).
 - Apple TV: the catalog knows every Apple TV with an A5 to A13 chip. The
-  Apple TV HD (J42d) gets a build (its device tree is in the kernel; nobody
-  has booted it yet), and the Apple TV (3rd generation) and its Rev A (J33,
-  J33i) and the Apple TV 4K (2nd generation) (J305) are recognised in DFU
-  mode, with their identity from Apple's restore images and updates.
+  Apple TV HD (J42d) gets a build and has booted Orchard from RAM over its
+  USB-C port, with no breakout cable: USB serial, USB networking and reading
+  the internal storage work (Tom Ballard). The Apple TV (3rd generation)
+  and its Rev A (J33, J33i) and the Apple TV 4K (2nd generation) (J305) are
+  recognised in DFU mode, with their identity from Apple's restore images
+  and updates.
 - iPod touch: the catalog knows every iPod touch with an A5 to A13 chip.
   The iPod touch 7 (N112) gets a build (its device tree is in the kernel;
   nobody has booted it yet), and the iPod touch 5 (N78) is recognised in

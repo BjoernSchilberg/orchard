@@ -46,6 +46,11 @@ status = "supported"
 # #257 (from his linux#59, #60, #62, #63, #65, #66, #67): he saw each feature
 # below marked "untested" work on his development build, and the landed form
 # has not run on a device yet.
+# Temperatures (no feature key): the A6 die banks and SCC thermometers and the
+# D1972 PMU's temperature channels (linux#327, with thermal zones that limit the
+# CPU at 103 C and shut down at 105 C) read about 50-57 C idle and peaked at
+# 71.4 C in a 20 min CPU and GPU soak, on Berkay's N42 kernel line (6.12), not
+# the landed armv7 kernel (brkosebay, linux#327, 2026-12-09).
 [features]
 display = "working" # iBoot's 640x1136 scanout with fbcon: simpledrm since linux#110 (simplefb before).
 screen_off = "missing"
