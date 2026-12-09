@@ -2,8 +2,8 @@
 # api.ipsw.me and the BuildManifest of the tvOS 26.6.1 (23L781) IPSW
 # (ApChipID 0x7000, ApBoardID 0x34, DeviceClass j42dap); the A8 from Apple's
 # tech specs (https://support.apple.com/en-us/111928). Its device tree is in
-# OrchardLinux/linux (arm64: dts: apple: t7000-j42d). No J42d has booted
-# Orchard yet.
+# OrchardLinux/linux (arm64: dts: apple: t7000-j42d). Identity confirmed on
+# tcballard's J42d in DFU and from its captured ADT (2026-12-09).
 schema = 1
 kind = "hardware.device"
 
@@ -19,7 +19,7 @@ chip = 0x7000
 board = 0x34
 
 [boot]
-methods = ["checkm8-pongo"] # palera1n's device list (README, Device Support) has the Apple TV HD; its USB is the USB-C service port on the back.
+methods = ["checkm8-pongo"] # palera1n's device list (README, Device Support) has the Apple TV HD; its USB is the USB-C service port on the back. Confirmed on tcballard's J42d: boots in about 15.6 s, no breakout cable (2026-12-09).
 
 [kernel]
 platform = "apple-4k"
@@ -30,39 +30,39 @@ recipe = "firmware.json" # Pins this board's public IPSW; converts nothing until
 
 [support]
 status = "supported"
+tested_by = ["tcballard"] # RAM boots through the palera1n route with hardware-check (2026-12-09, README.md)
 
-# States: working, untested, missing, none (features.toml). Nothing here has run on
-# this board with Orchard: "untested" means a driver binds in its device tree
-# (t7000-j42d, read from the 7.3.0-rc1 apple-4k kernel: tools/catalog/drivers.json)
-# or, for the display and sleep, what the J105a has. The box has HDMI, Ethernet,
-# Wi-Fi, Bluetooth and a USB-C service port (Apple's tech specs); Ethernet has no
-# feature key.
+# States: working, untested, missing, none (features.toml). "working" was seen
+# on tcballard's J42d from RAM (2026-12-09). The A8 (T7000) is shared with the
+# iPad mini 4 (J96), iPhone 6 (N61) and iPod touch 6 (N102); PCIe/Wi-Fi,
+# Bluetooth, GPU and USB-EHCI2 Ethernet are present in the captured ADT but not
+# yet enabled in t7000-j42d.dts. Ethernet has no feature key; README.md tracks it.
 [features]
-display = "untested" # boot framebuffer (simpledrm) on HDMI, filled in by the loader
+display = "untested" # simpledrm fb0 probes connected at 1280x720@32bpp (hardware-check PASS, 2026-12-09); HDMI output not visually confirmed yet
 screen_off = "missing"
 backlight = "none"
-gpu_desktop = "missing" # the A8 GPU driver runs on the J96; this device tree does not enable the GPU yet
+gpu_desktop = "missing" # PowerVR GX6450 (/arm-io/sgx, gpu,t7000 in ADT, same as J96); not enabled in t7000-j42d.dts yet
 touch = "none"
-buttons = "none" # the Siri Remote talks to tvOS over Bluetooth and IR; no button on the box
+buttons = "none" # the Siri Remote talks to tvOS over Bluetooth/IR; no button on the box
 accelerometer = "none"
 gyroscope = "none"
 light_sensor = "none"
 touch_id = "none"
-storage_read = "untested" # ANS1 (asp), shared A8 file
+storage_read = "working" # ANS1/asp (208040000.block): hardware-check read 1 GiB of the 32 GB disk (asp0n1) in 3s, read-only (2026-12-09)
 storage_write = "untested"
-wifi = "missing" # no Wi-Fi node in its device tree yet
-bluetooth_input = "missing"
-bluetooth_audio = "missing"
+wifi = "missing" # BCM4350 on PCIe bridge 1 (/arm-io/apcie/pci-bridge1/wlan in ADT); not enabled in t7000-j42d.dts yet
+bluetooth_input = "missing" # /arm-io/uart1/bluetooth (bluetooth,n88) in ADT; not enabled in t7000-j42d.dts yet
+bluetooth_audio = "missing" # see bluetooth_input
 cellular = "none"
 battery = "none"
 charging = "none"
 charging_control = "none"
 suspend = "untested"
 resume = "untested"
-usb_serial = "untested" # dwc2 gadget on the USB-C service port
-usb_network = "untested"
+usb_serial = "working" # dwc2 gadget on USB-C: orchard capture-adt read 114688-byte ADT (2026-12-09)
+usb_network = "working" # usb0 at 172.16.42.1/30: orchard exec / hardware-check (2026-12-09)
 usb_host = "missing"
-audio_output = "missing" # sound goes out over HDMI; no HDMI audio driver yet
+audio_output = "missing" # audio goes over HDMI (/arm-io/mca0/audio-hoover); no HDMI audio driver yet
 audio_input = "none"
 camera = "none"
 video_decode_hevc = "missing"
