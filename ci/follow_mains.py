@@ -5,13 +5,13 @@
   ci/follow_mains.py write NAME=COMMIT...
                                       rewrite the lock files of the checkout to them
 
-A dev build is every component as it is on main, orchard's and its sources'
-alike: the kernel from linux main (apple-armv7's from linux armv7) and m1n1
-from m1n1 main, not the commits the lock files name. The `changed` job
+A dev build, and a release alike, is every component as it is on main,
+orchard's and its sources' alike: the kernel from linux main (apple-armv7's
+from linux armv7) and m1n1 from m1n1 main, not the commits the lock files name. The `changed` job
 resolves the heads once and every job of the run writes those same commits
 into its checkout before it builds or computes a source key, so one run
 builds one consistent state. The lock files in git stay as they are; the
-run's dev.json records what was built.
+run's dev.json (a release's release.json) records what was built.
 """
 import argparse
 from pathlib import Path

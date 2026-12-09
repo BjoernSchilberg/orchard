@@ -490,6 +490,13 @@ is missing or empty.
   iPhone frame, shows no placeholder text before the desktop, and no longer
   freezes (and drops its network) after a while.
 
+### Building
+
+- Releases carry the newest kernel and m1n1 from their main branches, like
+  dev builds, and name those commits in their notes and `release.json`:
+  a merged kernel or m1n1 change reaches the next release without anyone
+  moving a lock by hand.
+
 ## [0.3.24] - 2026-12-05
 
 ### Install & launch

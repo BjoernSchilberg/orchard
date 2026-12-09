@@ -24,10 +24,15 @@ call it directly (see [AGENTS.md](../../AGENTS.md)).
 
 ## Taking a newer m1n1
 
-Set `commit` in `upstream.lock` to the new commit of OrchardLinux/m1n1 `main`,
-in the same pull request as anything in orchard that needs it. Say in the
-commit message what the new m1n1 does, not that a line moved. Nothing else
-names the commit: the cache key, the nightly and a release follow this file.
+Nobody takes m1n1 by hand: every build in CI, a pull request's, a dev build
+and a release alike, builds the newest commit of OrchardLinux/m1n1 `main`
+(`ci/follow_mains.py` writes it into `upstream.lock` at the start of the
+run), and the dev build's `dev.json` and a release's `release.json` record
+which. A merged m1n1 change so reaches the next dev build and the next
+release on its own.
+
+The committed `upstream.lock` names the commit a checkout's own `bin/orchard
+build` builds; set its `commit` to a newer one to build that from a checkout.
 
 To try an m1n1 tree before it is merged, build it there (`make
 EXTRA_CFLAGS=-DQUIET_BOOT`, as `build` does) and pass the result as

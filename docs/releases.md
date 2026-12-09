@@ -27,6 +27,14 @@ checked against its SHA256SUMS and build attestation, tagged at the orchard
 commit it was built from, with that commit's Unreleased changelog section as
 its notes.
 
+Every release, like every dev build, carries the kernel and m1n1 of the
+mains of OrchardLinux/linux (`main`, `armv7`) and OrchardLinux/m1n1 as they
+were when it was built; nobody moves a lock for a release. Its
+`release.json` (the format of a dev build's `dev.json`) and its notes name
+those commits. A tagged dev build carries exactly what that dev build ran;
+a version that releases itself is built by the same run as that push's dev
+build, from the same commits.
+
 A version also releases itself: a pull request sets `pyproject.toml`'s version and
 renames CHANGELOG.md's `## Unreleased` to `## [X.Y.Z] - date` (it can be the
 change itself). When it is merged, the build of `main` sees that `vX.Y.Z` has
