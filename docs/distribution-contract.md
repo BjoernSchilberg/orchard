@@ -10,7 +10,7 @@ holds them to it.
 ## The snapshot
 
 Every command runs from an orchard snapshot `ORCHARD`: a checkout, the
-newest nightly's data (what the `orchard` command builds from), or a release's
+newest dev build's data (what the `orchard` command builds from), or a release's
 `orchard-source.tar.gz` unpacked. Its Python modules run as
 `PYTHONPATH=$ORCHARD/src python3 -m orchard.NAME`; its data (device trees,
 recovery runtime, recipes) are files under `$ORCHARD`. A build that runs
@@ -48,7 +48,7 @@ Each part has an orchard producer that makes it, which anyone can run:
 `orchard build` (the `orchard` command, OrchardLinux/tools) is the
 convenience on top: it reads the declaration, gets each part that applies
 to the platforms built (from its cache, built with these producers, or a
-nightly's), writes the document and runs the entry with `--inputs FILE`. CI
+dev build's), writes the document and runs the entry with `--inputs FILE`. CI
 does the same with a published orchard build's parts, and runs no `orchard`
 command either.
 
@@ -66,7 +66,7 @@ and installs them in place of `[orchard]`'s. Unset, both change nothing.
 
 | Command | Does | Files |
 |---|---|---|
-| `orchard.inputs --output FILE [--platform P …] --kernel-dir P=DIR … --m1n1 FILE --pongo FILE --tools DIR [--m1n1-armv7 FILE] [--loader BOARD=FILE …]` | writes down what the build takes finished, every component given (e.g. from a release's component bundles, or built with the producers above); `orchard build` writes the same document itself | `FILE`: per platform its kernel bundle and boards (board → DTB), the shared m1n1, Pongo and static tools, orchard's revision, and under `produced` how each was got (built: its commands; reused from the cache; downloaded from a nightly: tag, asset, sha256; empty when everything was given). With 32-bit platforms (`--platform apple-armv7`): `"architecture": "arm"`, ARMv7 tools under `shared`, and per platform `loaders` (board → its Cascadia loader) instead of m1n1 and Pongo; one document never mixes architectures |
+| `orchard.inputs --output FILE [--platform P …] --kernel-dir P=DIR … --m1n1 FILE --pongo FILE --tools DIR [--m1n1-armv7 FILE] [--loader BOARD=FILE …]` | writes down what the build takes finished, every component given (e.g. from a release's component bundles, or built with the producers above); `orchard build` writes the same document itself | `FILE`: per platform its kernel bundle and boards (board → DTB), the shared m1n1, Pongo and static tools, orchard's revision, and under `produced` how each was got (built: its commands; reused from the cache; downloaded from a dev build: tag, asset, sha256; empty when everything was given). With 32-bit platforms (`--platform apple-armv7`): `"architecture": "arm"`, ARMv7 tools under `shared`, and per platform `loaders` (board → its Cascadia loader) instead of m1n1 and Pongo; one document never mixes architectures |
 | `orchard.image.platform P --output DIR --kernel-dir BUNDLE --busybox FILE [--receipt FILE]` | the platform layer of installed systems | `DIR/platform-P.tar.gz`, its receipt |
 | `orchard.image.platforms_index DIR (--release TAG [--platform P …] \| --inputs FILE \| --kernels DIR --tools DIR --commit SHA) [--architecture arm64\|arm] [--loader BOARD=FILE …]` | what a build takes from orchard: every arm64 platform layer, Pongo, m1n1, `install-tools.tar.gz` (the installer's static programs, the USB receiver `orchard-install-usb` among them, plus its start script `run`, `udhcpd.conf`, and the finishing program `install_device.py` with the `boot-entries` script it runs), and `platforms.toml` listing them; from a published orchard build (`--release`, which `orchard.image.publish` then links instead of copying), or built here. For 32-bit roots (`--architecture arm`, or an inputs document of them): `platforms-armv7.toml` next to it, with the ARMv7 layers, `install-tools-armv7.tar.gz` and per board `cascadia-BOARD.bin` | `DIR/*` |
 | `orchard.image.root_image ROOT.tar.* --output DIR` | a root as the block image the installer writes; needs Podman, or root on a native build | `DIR/root.blocks.zst`, `DIR/root.map.json`, `DIR/root-image.json` (the manifest's `[root]`) |

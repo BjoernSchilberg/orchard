@@ -34,7 +34,7 @@ tested_by = ["regas999"] # orchard#714: installed Omarchy A whole-disk by the ib
 display = "working" # console and desktop on installed Omarchy A (regas999, orchard#714, 2026-12-08); Display pipe (adbe) as on the J81, from the shared t7001-air2.dtsi (linux#166)
 screen_off = "untested"
 backlight = "working" # on installed Omarchy A (regas999, orchard#714, 2026-12-08)
-gpu_desktop = "missing" # as on the J81: the A8X GPU runs jobs with powervr.exp_hw_support=1 (linux#165), but Mesa does not draw the desktop on it yet; not run on this board
+gpu_desktop = "missing" # as on the J81: the A8X GPU runs jobs with powervr.exp_hw_support=1 (linux#165), but Mesa does not draw the desktop on it yet; not run on this board; every GPU context starts at the 61-block parameter pool, so the first geometry-heavy scene after boot no longer hangs (linux#298; all seven glmark2 scenes without a timeout on a J81, thtro, 2026-12-08); scenes above 61 blocks still hang (#454)
 touch = "working" # on installed Omarchy A (regas999, orchard#714, 2026-12-08)
 buttons = "untested"
 accelerometer = "untested" # the J81's M8 setup (apple-oscar, OrchardLinux/linux#32, firmware lib/firmware/apple/t7001-oscar.bin from the IPSW recipe) works on that board; the J82 shares its device tree and firmware image, but has not run it

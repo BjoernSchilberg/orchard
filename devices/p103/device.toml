@@ -25,12 +25,13 @@ recipe = "firmware.json" # Pins this board's public IPSW; converts nothing until
 
 [support]
 status = "supported"
+tested_by = ["diogopmartins"] # RAM boots with USB from a cold PHY and the read-only NAND (linux#305, 2026-12-04 to 2026-12-08)
 
 # States: working, untested, missing, none (features.toml).
 # States follow the kernel orchard builds (OrchardLinux/linux `armv7`): it has
 # the A6X's cores, watchdog and USB gadget, and the iPad 4 device trees
-# (OrchardLinux/linux#80, from the P103's Apple device tree). No iPad 4 has
-# booted it yet, so nothing is "working".
+# (OrchardLinux/linux#80, from the P103's Apple device tree). A P103 boots it
+# from RAM (linux#305); the rest has not run yet.
 [features]
 display = "untested" # simpledrm on iBoot's scanout, turned upright (rotation = <90>, the iPad 3's panel), fbcon.
 screen_off = "missing"
@@ -42,7 +43,7 @@ accelerometer = "missing"
 gyroscope = "missing"
 light_sensor = "missing"
 touch_id = "none"
-storage_read = "missing"
+storage_read = "working" # read-only H2FMI (linux#305): 4 CAUs, 1064 blocks of 4 MiB; the SFTL and LwVM read the iOS system volume, and 256 MB read twice gave the same hash (2.2 MB/s, PIO) (diogopmartins, RAM, before the rebase onto armv7)
 storage_write = "missing"
 wifi = "missing"
 bluetooth_input = "missing" # Bluetooth LE scan on the contributor's rebased armv7 branches, not merged (diogopmartins, orchard#469, 2026-12-08)
@@ -53,8 +54,8 @@ charging = "missing" # charging raised to 1000 mA by the adaptive charger, bq275
 charging_control = "missing"
 suspend = "missing" # s2idle on the contributor's rebased armv7 branches, not merged (diogopmartins, orchard#469, 2026-12-08)
 resume = "missing" # Home and Hold wake from s2idle on the contributor's rebased armv7 branches, not merged (diogopmartins, orchard#469, 2026-12-08)
-usb_serial = "untested" # dwc2 gadget, ttyGS0 console (the Lightning connector carries no UART).
-usb_network = "untested" # CDC Ethernet on the same gadget.
+usb_serial = "working" # dwc2 gadget, ttyGS0 console (the Lightning connector carries no UART).; the A6X PHY's cold start and the controller's clock quirk (linux#305) enumerate the gadget from a cold start, every P103 RAM boot since 2026-12-04 (diogopmartins)
+usb_network = "working" # CDC Ethernet on the same gadget.; up on every P103 RAM boot since 2026-12-04 with linux#305 (diogopmartins)
 usb_host = "missing"
 audio_output = "missing" # both speakers (new s5l8955x audio variant) on the contributor's rebased armv7 branches, not merged (diogopmartins, orchard#469, 2026-12-08)
 audio_input = "missing"

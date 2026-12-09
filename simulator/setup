@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the simulator's VM disk from a published Omarchy A release:
-#     simulator/setup              the newest nightly
+#     simulator/setup              the newest dev build
 #     simulator/setup v0.3.1       a given release
 #     simulator/setup DIR          a local build: `orchard build` in omarchy-a writes
 #                                  out/releases/VERSION; nothing is downloaded
@@ -13,7 +13,7 @@ ROOT=$(CDPATH= cd -- "$HERE/.." && pwd)
 OUT="$ROOT/out/simulator"
 VM="$OUT/vm"
 REPO=OrchardLinux/omarchy-a
-release=nightly replace= theme=
+release=dev replace= theme=
 for arg; do
     case "$arg" in
         --replace) replace=1 ;;
@@ -45,9 +45,9 @@ else
     rm -rf "$DOWNLOAD"
     mkdir -p "$DOWNLOAD"
     trap 'rm -rf "$DOWNLOAD"' EXIT INT TERM
-    # `nightly` is a pointer release: its latest.json names the newest nightly.
-    if [ "$release" = nightly ]; then
-        release=$(curl -fsSL "https://github.com/$REPO/releases/download/nightly/latest.json" |
+    # `dev` is a pointer release: its latest.json names the newest dev build.
+    if [ "$release" = dev ]; then
+        release=$(curl -fsSL "https://github.com/$REPO/releases/download/dev/latest.json" |
             python3 -c 'import json, sys; print(json.load(sys.stdin)["name"])')
     fi
     BASE="https://github.com/$REPO/releases/download/$release"

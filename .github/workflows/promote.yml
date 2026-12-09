@@ -42,7 +42,7 @@ jobs:
           if gh release view "$tag" > /dev/null 2>&1; then
             echo "::error::$tag is already released"; exit 1
           fi
-          build=${BUILD:-$(timeout 60 gh release download nightly --pattern latest.json --output - | jq -r .name)}
+          build=${BUILD:-$(timeout 60 gh release download dev --pattern latest.json --output - | jq -r .name)}
           [[ "$build" =~ ^dev-[0-9]{8}[.][0-9]{4}$ ]] || { echo "::error::$build is not a dev build"; exit 1; }
           echo "TAG=$tag" >> "$GITHUB_ENV"
           echo "DEV=$build" >> "$GITHUB_ENV"

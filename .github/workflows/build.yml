@@ -397,7 +397,7 @@ jobs:
         run: |
           tag= runner=macos-15-intel
           [[ -n "$REUSE_RUN" ]] && runner=ubuntu-24.04
-          if [[ -z "$REUSE_RUN" ]] && pointer=$(curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/nightly/latest.json"); then
+          if [[ -z "$REUSE_RUN" ]] && pointer=$(curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/dev/latest.json"); then
             commit=$(jq -r .commit <<<"$pointer")
             if git fetch -q --depth 1 origin "$commit" && \
                git diff --quiet "$commit" HEAD -- boot/quiet/build-pongo.py boot/quiet/pongo.patch; then
@@ -677,10 +677,8 @@ jobs:
     # Every dev build is its own pre-release, dev-YYYYMMDD.HHMM (UTC), of every
     # component as it is on the mains of orchard, linux and m1n1 (dev.json says
     # which commits); only the newest 5 are kept.
-    # The release `nightly` points at the newest (latest.json) for what still
-    # reads it (ci/reuse_kernel.py, pongo-check, distribution builds, tools),
-    # until they read the dev builds themselves. GitHub's "latest" release
-    # (orchard update, the installer) never points at a pre-release.
+    # The release `dev` points at the newest (latest.json). GitHub's "latest"
+    # release (orchard update, the installer) never points at a pre-release.
     if: needs.changed.outputs.dev == 'true' && github.ref == 'refs/heads/main'
     needs: [changed, assets]
     runs-on: ubuntu-24.04
@@ -694,7 +692,7 @@ jobs:
         with:
           name: orchard-release-assets
           path: assets
-      - name: Publish the dev build and point nightly at it
+      - name: Publish the dev build and point dev at it
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -714,10 +712,17 @@ jobs:
           gh release create "$name" assets/* --prerelease --verify-tag --title "$name" \
             --notes "Dev build of orchard main ${GITHUB_SHA}, linux and m1n1 main (dev.json), built ${built} (run ${RUN_ID}). Untested on hardware; kept 14 days."
           mkdir pointer && echo "$record" > pointer/latest.json
-          gh release delete nightly --cleanup-tag --yes 2>/dev/null || true
-          gh api "repos/$GH_REPO/git/refs" -f ref=refs/tags/nightly -f sha="$GITHUB_SHA" >/dev/null
-          gh release create nightly pointer/latest.json --prerelease --verify-tag --title "nightly → $name" \
-            --notes "Points at the newest dev build, $name (latest.json)."
+          # `nightly`, the same pointer, is for what still reads nightly/latest.json:
+          # the Orchard app and command line released before tools read dev (the
+          # app takes a newer release at its next start), and OrchardLinux/packages'
+          # tools/pkgrepo. Remove it two weeks after that tools release, once
+          # packages reads dev.
+          for pointer in dev nightly; do
+            gh release delete "$pointer" --cleanup-tag --yes 2>/dev/null || true
+            gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$pointer" -f sha="$GITHUB_SHA" >/dev/null
+            gh release create "$pointer" pointer/latest.json --prerelease --verify-tag --title "$pointer → $name" \
+              --notes "Points at the newest dev build, $name (latest.json)."
+          done
           echo "Published $name" >> "$GITHUB_STEP_SUMMARY"
       # The package repository moves its dev kernel packages to this build where
       # a platform layer changed (OrchardLinux/packages, Follow sources).
@@ -740,10 +745,3 @@ jobs:
           # older working state is a tagged release, not an old dev build.
           gh release list --limit 1000 --json tagName --jq '[.[].tagName | select(test("^dev-[0-9]{8}[.][0-9]{4}$"))] | sort | reverse | .[5:] | .[]' |
             while read -r tag; do gh release delete "$tag" --cleanup-tag --yes; done
-          # The nightlies from before dev builds go after 14 days, as they always did.
-          cutoff=$(date -u -d '14 days ago' +%Y%m%d)
-          gh release list --limit 1000 --json tagName --jq '.[].tagName' |
-            grep -E '^nightly-[0-9]{8}-[0-9a-f]{12}$' | while read -r tag; do
-              day=${tag#nightly-}; day=${day%%-*}
-              if [[ "$day" < "$cutoff" ]]; then gh release delete "$tag" --cleanup-tag --yes; fi
-            done

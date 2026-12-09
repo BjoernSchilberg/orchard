@@ -13,6 +13,33 @@ is missing or empty.
 
 ### Devices
 
+- iPad Pro 9.7 and 12.9 (A9X): an alarm or timer wakes the iPad from
+  sleep, not only the Power button. Tested on a 9.7-inch iPad Pro (Dan
+  Vang).
+- iPad Air 2: the GPU no longer hangs once on the first geometry-heavy
+  scene after every boot (THT).
+- iPad mini 4: the light sensors use their factory calibration and report
+  real brightness instead of 0. The kernel now also describes Bluetooth,
+  the speakers and microphones, and the motion sensors; they start once
+  their firmware is packaged (Vasile Razdalovschi).
+- iPhone 6 and 6 Plus: touch works again after sleep, without reloading
+  the driver.
+- iPhone XS, XS Max and the A12 iPads: the boot screen shows the right
+  colours, as on the iPhone XR.
+- iPhone 8 Plus: light and normal taps are no longer dropped; a resting
+  finger still doesn't count as a tap.
+- iPhone 11 Pro Max: brightness can be changed. On every A13 board the
+  battery's voltage and current and the chip's temperatures can be read,
+  and JPEG images are encoded and decoded in hardware.
+- iPad 4: USB serial and SSH over USB come up from a cold start, and the
+  internal storage can be read (read-only), on all three models. Tested
+  on an iPad 4 GSM+CDMA (Diogo Martins).
+- iPhone 5 and the other 32-bit devices: the desktop no longer freezes or
+  restarts during long hardware video playback, the kernel gains memory
+  pressure reporting, the multi-generation page reclaim and zstd
+  compression for idle swap, for better behaviour when memory runs low,
+  touch on the iPhone 5 answers a little sooner, and the watchdog no longer fills the
+  console with messages (Berkay Kösebay).
 - iPhone 6 and 6 Plus, iPad mini 4 and iPad Air 2 (A8, A8X): the cameras
   start again. Since the kernel of 2026-12-08 they failed to start on every
   open. Tested on an iPad mini 4 (vrazdalovschi); reported on an iPhone 6
@@ -488,7 +515,7 @@ is missing or empty.
 ### Simulator
 
 - The simulator starts the GPU desktop again, with its animations (on
-  software OpenGL), and stays on the newest Omarchy A nightly: starting it
+  software OpenGL), and stays on the newest Omarchy A dev build: starting it
   updates it the way a tablet updates, usually in under a minute, instead of
   rebuilding the disk from a 700 MB download. It no longer crashes on the
   iPhone frame, shows no placeholder text before the desktop, and no longer
@@ -505,6 +532,9 @@ is missing or empty.
   and a local build installs with `orchard install
   out/releases/VERSION/index.toml`; Omarchy A and Minimal Linux no longer
   write one beside a local build.
+- "Nightly" is retired: the newest dev build is named by the release `dev`
+  (`dev/latest.json`), the name distributions build with
+  (`HARDWARE_TAG=dev`).
 
 ## [0.3.24] - 2026-12-05
 

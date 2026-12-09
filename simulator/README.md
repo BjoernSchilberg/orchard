@@ -11,7 +11,7 @@ On an Apple Silicon Mac:
 ```sh
 glu install qemu
 podman machine start          # builds the VM disk
-simulator/setup               # newest Omarchy A nightly → out/simulator/vm
+simulator/setup               # newest Omarchy A dev build → out/simulator/vm
 simulator/run                 # opens the simulator
 ```
 
@@ -38,7 +38,7 @@ on a tablet), and your `~/.ssh/id_*.pub` keys for SSH.
   for the panel's backlight and the accelerometer (see How it works).
   Hardware behaviour still needs the tablet.
 
-`simulator/run` brings the simulator to the newest nightly the way a tablet
+`simulator/run` brings the simulator to the newest dev build the way a tablet
 updates, with pacman in the guest (`simulator/update` does the same while it
 runs): usually only the omarchy-a package, under a minute. A new disk is only
 for one that is broken:
