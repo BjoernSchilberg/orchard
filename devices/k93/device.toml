@@ -1,5 +1,5 @@
-# iPad 2 (Wi-Fi) (K93): identity, boot and first bring-up results.
-# Work in progress: docs/bring-up/k93.md lists what ran and what is open.
+# iPad 2 (Wi-Fi) (K93): identity, boot, kernel, firmware and first bring-up
+# results. docs/bring-up/k93.md lists what ran and what is open.
 schema = 1
 kind = "hardware.device"
 
@@ -21,9 +21,14 @@ entries = ["pico-checkm8", "kdfu"]
 # Booted through recovery-autogo (`--boot autogo`) with the Cascadia loader of
 # cascadia.toml, from a Pico checkm8 DFU entry, in about 12 s to the kernel.
 
-# No kernel section yet (apple-armv7, s5l8940x-k93): orchard requires a firmware
-# recipe for every board it builds, and K93 has none (docs/bring-up/k93.md, Open
-# work). The results below used the published kernel's s5l8940x-k93.dtb.
+[kernel]
+platform = "apple-armv7"  # kernel/series/apple-armv7, kernel/configs/apple-armv7
+dtb = "s5l8940x-k93"        # arch/arm/boot/dts/apple/<dtb>.dtb
+
+[firmware]
+# Encrypted IPSW: keys from the launcher's cache, as on P105
+# (docs/bring-up/p105-firmware.md).
+recipe = "firmware.json"
 
 [support]
 status = "supported"

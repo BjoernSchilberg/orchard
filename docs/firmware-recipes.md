@@ -43,7 +43,7 @@ either way. Per-unit data (MAC addresses, Wi-Fi, Bluetooth and touch
 calibration) never goes into public firmware files. On supported 64-bit
 boards, m1n1 copies it from the ADT at boot. Firmware that must carry an
 address carries the placeholder `02:00:00:00:00:00` instead
-(`trx-add-nvram@1` accepts no other). The platform layer replaces it at boot
+(`trx-add-nvram@1` and `nvram-add-macaddr@1` accept no other). The platform layer replaces it at boot
 on every interface that reports it, before anything brings the interface up
 (`system/defaults/usr/lib/udev/rules.d/70-orchard-wifi-address.rules`): with
 a stable, locally administered address derived from the device tree's
@@ -151,6 +151,7 @@ The CLI used to do that; it isn't needed for recipes any more.
 | `copy@1` | `input` | the input unchanged |
 | `bluetool-hcd@1` | `input` (BlueTool) | the Bluetooth patchram whose hash is the output's |
 | `trx-add-nvram@1` | `input` (TRX), `nvram` (additional recipe input), `placeholder_mac` (`02:00:00:00:00:00`) | Broadcom USB TRX with stripped/padded NVRAM, the placeholder address, length token and recomputed CRC; existing nonzero NVRAM and embedded device MACs are refused |
+| `nvram-add-macaddr@1` | `input` (a Broadcom text NVRAM), `placeholder_mac` (`02:00:00:00:00:00`) | the NVRAM with `macaddr=02:00:00:00:00:00` added at the end when it has no `macaddr` line, unchanged when it has one (the iPad 2's BCM4329, whose firmware never brings Wi-Fi up without it); needs orchard (tools) 0.4.3 or later |
 | `sgx543-from-kernelcache@1` | `input` (32-bit Mach-O), `build` | Cascadia's 64-byte `SGX543FW` header plus IMGSGX543 `__data` and `__const`; the output hash pins all bytes and addresses |
 | `smartio-from-kernelcache@1` | `input` (kernelcache) | SmartIO coprocessor firmware |
 | `smartio-from-kernelcache@2` | `input` (kernelcache), `kext` (the SmartIO kext's bundle id, e.g. `com.apple.driver.AppleS8000SmartIO`, `com.apple.driver.AppleT8015SmartIO`) | SmartIO coprocessor firmware from the named kext, for chips whose kext isn't `@1`'s |

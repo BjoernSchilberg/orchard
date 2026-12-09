@@ -22,6 +22,11 @@ is missing or empty.
   as A1600 for the iPad mini 3 Wi-Fi + Cellular), on its device page and in
   the catalog the website reads, so an owner can find their device by the
   number on its case.
+- iPad 2 (Wi-Fi, K93): Orchard builds the board, with its firmware taken
+  from Apple's restore image: touch starts in the kernel (no userspace
+  loader), the screen turns the right way with the tablet, and Wi-Fi works
+  without editing its settings file by hand. First results by Taissa
+  (tlconde).
 - iPad Pro 9.7 and 12.9 (A9X): an alarm or timer wakes the iPad from
   sleep, not only the Power button. Tested on a 9.7-inch iPad Pro (Dan
   Vang).
