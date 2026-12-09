@@ -119,8 +119,8 @@ class CIEfficiency(unittest.TestCase):
         self.assertIn('--verify-tag --latest', release)
         self.assertNotIn('--draft', release)
         self.assertIn('ci/release-notes "$TAG"', release)
-        # A distribution release is always manual: the release starts no other
-        # repository's build and needs no cross-repository token.
+        # The release starts no other repository's build and needs no
+        # cross-repository token.
         self.assertNotIn('gh workflow run', release)
         self.assertNotIn('/dispatches', release)
         self.assertNotIn('DISPATCH_TOKEN', release)

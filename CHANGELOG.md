@@ -496,6 +496,11 @@ is missing or empty.
   dev builds, and name those commits in their notes and `release.json`:
   a merged kernel or m1n1 change reaches the next release without anyone
   moving a lock by hand.
+- Distribution contract: `producers/install_script.py` is gone. A
+  distribution release's `install.sh` is tools' `distribution-install.sh`,
+  and a local build installs with `orchard install
+  out/releases/VERSION/index.toml`; Omarchy A and Minimal Linux no longer
+  write one beside a local build.
 
 ## [0.3.24] - 2026-12-05
 

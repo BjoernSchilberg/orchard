@@ -39,10 +39,10 @@ A version also releases itself: a pull request sets `pyproject.toml`'s version a
 renames CHANGELOG.md's `## Unreleased` to `## [X.Y.Z] - date` (it can be the
 change itself). When it is merged, the build of `main` sees that `vX.Y.Z` has
 no tag, builds every component, tags the commit and publishes the release as
-the latest, with that CHANGELOG section as its notes. It starts no
-distribution: a distribution release is always manual, because an orchard
-release may need changes in a distribution first. After an orchard release the
-maintainers check each distribution on it and release it by hand. The package
+the latest, with that CHANGELOG section as its notes. It starts no other
+repository's build, and no distribution needs a release for it: a
+distribution release is its root alone, and the Orchard app takes kernels,
+loaders and install tools from the orchard its channel follows. The package
 repository's scheduled run moves its kernel packages to the release, which
 installed tablets take with their next update. A hand-pushed `v*` tag still
 releases the same way. Details and timing:
