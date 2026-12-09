@@ -44,6 +44,14 @@ is missing or empty.
 - iPad Pro 9.7 and 12.9 (A9X): an alarm or timer wakes the iPad from
   sleep, not only the Power button. Tested on a 9.7-inch iPad Pro (Dan
   Vang).
+- Boards with the PowerVR GPU: power profiles can tune at run time how
+  quickly the GPU clock rises and falls with the load (grierj, tested on
+  the iPad Pro 10.5-inch).
+- iPad Pro (A9X and A10X): charging no longer slows to a trickle and
+  ramps up again about once a minute above ~85%. The charger now charges
+  at full rate up to the battery's own voltage limit, read from the iPad's
+  Apple device tree (4.35 V), instead of a fixed 4.2 V that is below a
+  full pack. Reported on an iPad Pro 10.5-inch (neatsorg).
 - iPad Air 2: the GPU no longer hangs once on the first geometry-heavy
   scene after every boot (THT).
 - iPad mini 4: the light sensors use their factory calibration and report
