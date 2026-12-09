@@ -21,7 +21,7 @@ entries = ["pico-checkm8", "kdfu"]
 # staging loader (README.md, jailbreak-kdfu), which orchard does not run.
 
 [kernel]
-platform = "apple-armv7"  # kernel/series/apple-armv7, kernel/configs/apple-armv7
+platform = "apple-armv7"  # arch/arm/configs/orchard_applearmv7_defconfig in OrchardLinux/linux
 dtb = "s5l8945x-j1"       # arch/arm/boot/dts/apple/<dtb>.dtb
 
 [firmware]

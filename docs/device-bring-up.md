@@ -100,9 +100,8 @@ add `[kernel]`.
 
 Open one pull request per repository. Orchard's builds, dev builds and
 releases, take linux and m1n1 `main` as they are: once your linux or m1n1
-change is merged, the next dev build has it. Only a defconfig change also
-needs orchard's config copies rewritten (`tools/kernel-tree/take`,
-`kernel/README.md`).
+change is merged, the next dev build has it, a defconfig change included
+(`kernel/README.md`).
 
 ## 7. Find where it stops
 

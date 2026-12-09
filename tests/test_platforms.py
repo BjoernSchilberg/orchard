@@ -18,7 +18,6 @@ arch = "arm"
 image = "zImage"
 dtbs = "arch/arm/boot/dts/apple"
 upstream = "kernel/upstream.lock"
-config = "kernel/configs/test-arm/config"
 defconfig = "test_arm_defconfig"
 branch = "test"
 loader = "cascadia"
@@ -40,8 +39,7 @@ class Platforms(unittest.TestCase):
                 result = self.series('--platform', name)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 described = json.loads(result.stdout)
-                for key in ('upstream', 'config'):
-                    self.assertTrue((SOURCE / described[key]).is_file(), described[key])
+                self.assertTrue((SOURCE / described['upstream']).is_file(), described['upstream'])
 
     def layout(self, descriptor):
         temporary = tempfile.TemporaryDirectory()
@@ -50,7 +48,6 @@ class Platforms(unittest.TestCase):
         (root / 'kernel').mkdir()
         shutil.copy2(SOURCE / 'kernel/series.py', root / 'kernel/series.py')
         for name, text in {'kernel/upstream.lock': 'url=x\ncommit=y\n',
-                           'kernel/configs/test-arm/config': '',
                            'platforms/test-arm.toml': descriptor}.items():
             (root / name).parent.mkdir(parents=True, exist_ok=True)
             (root / name).write_text(text)
@@ -65,7 +62,7 @@ class Platforms(unittest.TestCase):
     def test_broken_descriptors_are_refused(self):
         cases = {
             'unknown arch': VALID.replace('arch = "arm"', 'arch = "x86"'),
-            'config outside the repository': VALID.replace('kernel/configs/test-arm/config', '../config'),
+            'lock outside the repository': VALID.replace('kernel/upstream.lock', '../upstream.lock'),
             'missing lock': VALID.replace('kernel/upstream.lock', 'kernel/none.lock'),
             'image with a path': VALID.replace('"zImage"', '"../zImage"'),
             'other name': VALID.replace('name = "test-arm"', 'name = "other"'),

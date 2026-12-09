@@ -22,7 +22,7 @@ entries = ["pico-checkm8", "kdfu"]
 # cascadia.toml, from a Pico checkm8 DFU entry, in about 12 s to the kernel.
 
 [kernel]
-platform = "apple-armv7"  # kernel/series/apple-armv7, kernel/configs/apple-armv7
+platform = "apple-armv7"  # arch/arm/configs/orchard_applearmv7_defconfig in OrchardLinux/linux
 dtb = "s5l8940x-k93"        # arch/arm/boot/dts/apple/<dtb>.dtb
 
 [firmware]

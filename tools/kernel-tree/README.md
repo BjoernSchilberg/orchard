@@ -19,19 +19,6 @@ make ARCH=arm64 LLVM=1 -j"$(nproc)" Image.gz modules dtbs
 macOS the kernel tree needs a case-sensitive volume, and the kernel builds in
 a Linux container.
 
-## Taking a newer kernel into orchard
-
-```sh
-orchard python tools/kernel-tree/take [--linux ../linux] [BRANCH[=COMMIT] ...]
-```
-
-Moves the locks (`kernel/upstream.lock`, `kernel/upstream-armv7.lock`) to the
-branch heads, or to the commits named, and writes
-`kernel/configs/<platform>/config` again from the tree's defconfigs. CI builds
-the branch heads without it; it is needed when a kernel change changes a
-defconfig (land the new config copies in orchard right after it merges), or
-to build a newer kernel from a checkout.
-
 ## A new base under the series
 
 The branches are never force-pushed. A move to a newer upstream, a re-import
@@ -66,8 +53,8 @@ orchard python tools/kernel-tree/replay --linux ../linux --branch armv7 \
 LAST is the last commit of the import that `armv7` is on: the board device
 tree commit before Orchard's own first commit (after the newest marker, or in
 the original `import/cascadia` layer). Record the new Cascadia commit in
-`kernel/sources.toml`, push the result as a pull request's worth of review,
-and take it into orchard with `take`.
+`kernel/sources.toml` and push the result as a pull request's worth of
+review; orchard's next build takes it.
 `kernel/tools/linearize-merges.py` and `replay-commits.py` made the Hoolock
 and Pauli1Go layers.
 
@@ -75,7 +62,8 @@ and Pauli1Go layers.
 
 The patch files are in orchard's history up to the tags `kernel-patches-final`
 and `m1n1-patches-final`. To return to them: restore `kernel/patches`,
-`kernel/series`, the locks and `kernel/build` from the tag, then turn what
-was merged in OrchardLinux/linux since into patch files with `export.py`
-(`--orchard`, `--linux`, the range's branch). `convert.py` is the other
+`kernel/series`, `kernel/configs`, the locks, `kernel/build` and
+`tools/kernel-tree/export.py` from the tag, then turn what was merged in
+OrchardLinux/linux since into patch files with `export.py` (`--orchard`,
+`--linux`, the range's branch). `convert.py` is the other
 direction: it turns orchard's patch layers at a commit into a tree.

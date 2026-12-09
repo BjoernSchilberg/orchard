@@ -16,8 +16,7 @@ A platform is one kernel build shared by every board that names it in
 | `image` | make target and payload file | `Image.gz` | `zImage` |
 | `dtbs` | where `make dtbs` leaves the boards' DTBs | `arch/arm64/boot/dts/apple` | `arch/arm/boot/dts/apple` |
 | `upstream` | lock naming the commit of OrchardLinux/linux to build | `kernel/upstream.lock` (on v7.3-rc1) | `kernel/upstream-armv7.lock` (on v6.12) |
-| `config` | expanded copy of the tree's defconfig | `kernel/configs/<name>/config` | `kernel/configs/apple-armv7/config` |
-| `defconfig` | the config, in OrchardLinux/linux | `orchard_apple16k_defconfig`, … | `orchard_applearmv7_defconfig` |
+| `defconfig` | the configuration, `arch/<arch>/configs/<defconfig>` in OrchardLinux/linux; every build expands it | `orchard_apple16k_defconfig`, … | `orchard_applearmv7_defconfig` |
 | `branch` | its branch in OrchardLinux/linux | `main` | `armv7` |
 | `loader` | the payload format its kernel boots in | `m1n1` | `cascadia` |
 
@@ -55,9 +54,9 @@ the new base that has the old branch as a second parent, then the series
 replayed after it (`tools/kernel-tree/replay`). Everything since the latest
 marker is the current series, exportable as plain patches.
 
-Configs live in the tree as defconfigs (`arch/<arch>/configs/`).
-`kernel/configs` keeps an expanded copy that the build checks against the
-tree's, while released tools still read it.
+Configs live in the tree as defconfigs (`arch/<arch>/configs/`); every
+build makes its `.config` from the commit's defconfig, and orchard keeps no
+copy.
 
 ## Imported work (done)
 
@@ -88,8 +87,7 @@ OrchardLinux/linux) with its tree's defconfig instead of orchard's patched
 tree, cached apart from orchard's kernels (`kernel-tree-*`) and recorded in
 `build.json`. It builds inside the tree, in `.orchard-out/PLATFORM` (which
 orchard adds to the tree's `.git/info/exclude`): the build output lives and
-goes with its tree instead of piling up in orchard's cache. Kernel work happens on such a branch; `export.py` turns it into
-patch files at the end. It takes RAM payloads only, until distributions are
+goes with its tree instead of piling up in orchard's cache. Kernel work happens on such a branch. It takes RAM payloads only, until distributions are
 projects like any other (below).
 
 ## Projects, producers and boot (planned)
@@ -97,9 +95,8 @@ projects like any other (below).
 **Principles.** orchard is a tooling layer, not a distribution framework: it
 provides producers, platform data and a CLI that makes using them easy;
 projects compose them. Every fact and every step exists in one place; where
-a second copy exists for a while (`kernel/configs` and the tree's
-defconfigs), a check guards it and the source of truth wins, everything else
-is refused. Doing by hand what the CLI does is slower, never broken:
+a second copy exists for a while, a check guards it and the source of truth
+wins, everything else is refused. Doing by hand what the CLI does is slower, never broken:
 producers check their own inputs and fail loudly, and no step depends on
 state only the CLI has.
 

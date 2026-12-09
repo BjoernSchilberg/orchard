@@ -21,7 +21,7 @@ entries = ["pico-checkm8", "kdfu"]
 # the fallback.
 
 [kernel]
-platform = "apple-armv7"  # kernel/series/apple-armv7, kernel/configs/apple-armv7
+platform = "apple-armv7"  # arch/arm/configs/orchard_applearmv7_defconfig in OrchardLinux/linux
 dtb = "s5l8942x-p105"       # arch/arm/boot/dts/apple/<dtb>.dtb
 
 [firmware]

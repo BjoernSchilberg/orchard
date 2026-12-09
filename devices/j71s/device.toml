@@ -22,7 +22,7 @@ board = 0x10
 methods = ["checkm8-pongo"]
 
 [kernel]
-platform = "apple-16k" # kernel/series/apple-16k, kernel/configs/apple-16k
+platform = "apple-16k" # arch/arm64/configs/orchard_apple16k_defconfig in OrchardLinux/linux
 dtb = "s8000-j71s"
 
 [firmware]

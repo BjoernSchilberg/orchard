@@ -32,9 +32,9 @@ class ChangedKernels(unittest.TestCase):
     def test_the_same_sources_change_no_kernel(self):
         self.assertEqual(self.changed(), [])
 
-    def test_a_config_changes_only_its_platform(self):
-        with (self.base / 'kernel/configs/apple-4k/config').open('a') as config:
-            config.write('# CONFIG_EXAMPLE is not set\n')
+    def test_another_defconfig_changes_only_its_platform(self):
+        descriptor = self.base / 'platforms/apple-4k.toml'
+        descriptor.write_text(descriptor.read_text().replace('orchard_apple4k_defconfig', 'other_defconfig'))
         self.assertEqual(self.changed(), ['apple-4k'])
 
     def test_the_arm64_kernel_commit_changes_both_arm64_platforms(self):

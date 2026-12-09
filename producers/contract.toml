@@ -9,7 +9,7 @@ schema = 1
 # The version of the kernel producers (kernel/build, kernel/build-modules,
 # kernel/stage-modules.py, kernel/series.py, producers/buildenv.py). Their text
 # is not part of a kernel's key; raise this when a change alters what they make.
-kernel-producer = 3  # 3: strip module debug sections from staged outputs
+kernel-producer = 4  # 4: config from the kernel commit's defconfig, also left as config
 
 # Where boards keep kernel modules of their own (DIR/BOARD). They are built
 # into their platform's kernel bundle, so its key covers them.

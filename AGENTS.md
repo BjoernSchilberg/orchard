@@ -121,9 +121,11 @@ is yours to fix. Don't compare against main.
   on top with `tools/kernel-tree/replay`.
 - Every CI build of orchard, dev builds and releases alike, builds linux
   `main` and `armv7` as they are: a merged kernel change needs no orchard
-  pull request and nobody takes the lock by hand. Only a kernel change that
-  changes a defconfig does: run `tools/kernel-tree/take` and land the
-  rewritten config copies in orchard right after it merges
+  pull request and nobody takes the lock by hand.
+- The kernel configuration is the kernel's own defconfig
+  (`arch/<arch>/configs/<defconfig>`, named in `platforms/<platform>.toml`);
+  every build makes its `.config` from it. A configuration change is a
+  kernel pull request to the defconfig, nothing in orchard
   (`kernel/README.md`).
 
 ## Distributions

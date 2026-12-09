@@ -102,8 +102,7 @@ class D2365Poweroff(unittest.TestCase):
 
     def test_driver_enabled_in_both_platform_configs(self):
         for platform in ('apple-16k', 'apple-4k'):
-            config = (ROOT / 'kernel/configs' / platform / 'config').read_text()
-            self.assertIn('CONFIG_POWER_RESET_APPLE_D2365=y\n', config)
+            self.assertIn('CONFIG_POWER_RESET_APPLE_D2365=y', kernel_source.defconfig(platform))
 
     def test_both_prepare_and_atomic_final_handlers_are_registered(self):
         for mode, callback in (

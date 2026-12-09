@@ -20,7 +20,7 @@ board = 0x06
 methods = ["checkm8-pongo"]
 
 [kernel]
-platform = "apple-4k"  # kernel/series/apple-4k, kernel/configs/apple-4k: A8X has no 16 KiB pages
+platform = "apple-4k"  # arch/arm64/configs/orchard_apple4k_defconfig in OrchardLinux/linux: A8X has no 16 KiB pages
 dtb = "t7001-j81"       # arch/arm64/boot/dts/apple/<dtb>.dtb
 
 [firmware]

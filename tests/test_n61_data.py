@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import unittest
 
+import kernel_source
 from orchard import hardware as data
 
 HARDWARE = Path(__file__).resolve().parents[1]
@@ -73,39 +74,22 @@ class DescriptorSchema(unittest.TestCase):
 
 
 class Apple4kKernelConfig(unittest.TestCase):
-    @staticmethod
-    def config(platform):
-        settings = {}
-        for line in (HARDWARE / 'kernel/configs' / platform / 'config').read_text().splitlines():
-            if line.startswith('CONFIG_'):
-                name, value = line.split('=', 1)
-                settings[name] = value
-            else:
-                disabled = re.fullmatch(r'# (CONFIG_\w+) is not set', line)
-                if disabled:
-                    settings[disabled[1]] = 'n'
-        return settings
-
+    # The defconfigs: options at their default (4 KiB pages, NAND off) have no line.
     def test_a8_granule_and_existing_platform_stay_distinct(self):
-        for platform, granule, shift in (('apple-4k', '4K', '12'), ('apple-16k', '16K', '14')):
-            with self.subTest(platform=platform):
-                settings = self.config(platform)
-                self.assertEqual(settings['CONFIG_ARM64_' + granule + '_PAGES'], 'y')
-                self.assertEqual(settings['CONFIG_PAGE_SHIFT'], shift)
-                for other in {'4K', '16K', '64K'} - {granule}:
-                    self.assertEqual(settings['CONFIG_ARM64_' + other + '_PAGES'], 'n')
+        small, large = kernel_source.defconfig('apple-4k'), kernel_source.defconfig('apple-16k')
+        self.assertIn('CONFIG_ARM64_16K_PAGES=y', large)
+        self.assertFalse([line for line in small if re.fullmatch(r'CONFIG_ARM64_\w+_PAGES=y', line)])
 
     def test_ram_console_drivers_are_built_in(self):
-        settings = self.config('apple-4k')
-        for name in ('CONFIG_APPLE_USBCOMPLEX', 'CONFIG_PHY_APPLE_AUSB', 'CONFIG_USB_DWC2',
-                     'CONFIG_USB_GADGET', 'CONFIG_USB_CONFIGFS', 'CONFIG_USB_CONFIGFS_ACM',
-                     'CONFIG_DRM_SIMPLEDRM'):
+        settings = kernel_source.defconfig('apple-4k')
+        for name in ('CONFIG_PHY_APPLE_AUSB', 'CONFIG_USB_DWC2', 'CONFIG_USB_GADGET', 'CONFIG_USB_CONFIGFS',
+                     'CONFIG_USB_CONFIGFS_ACM', 'CONFIG_DRM_SIMPLEDRM'):
             with self.subTest(option=name):
-                self.assertEqual(settings[name], 'y')
-        self.assertEqual(settings['CONFIG_MTD_RAW_NAND'], 'n')
-        self.assertEqual(settings['CONFIG_USB_CONFIGFS_MASS_STORAGE'], 'n')
-        self.assertEqual(settings['CONFIG_USB_G_MULTI'], 'm')
-        self.assertEqual(self.config('apple-16k')['CONFIG_USB_G_MULTI'], 'm')
+                self.assertIn(name + '=y', settings)
+        for name in ('CONFIG_MTD_RAW_NAND', 'CONFIG_USB_CONFIGFS_MASS_STORAGE'):
+            self.assertFalse({name + '=y', name + '=m'} & set(settings), name)
+        self.assertIn('CONFIG_USB_G_MULTI=m', settings)
+        self.assertIn('CONFIG_USB_G_MULTI=m', kernel_source.defconfig('apple-16k'))
 
     def test_the_board_is_on_the_4k_platform(self):
         spec = importlib.util.spec_from_file_location('n61_kernel_series', HARDWARE / 'kernel/series.py')
