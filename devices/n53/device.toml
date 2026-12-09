@@ -14,7 +14,7 @@ chip = 0x8960
 board = 0x02
 
 [boot]
-methods = ["checkm8-pongo"] # checkra1n's device list (checkra.in); boots Orchard through checkra1n (Yojx21, RAM hardware-check, orchard#685, 2026-12-08)
+methods = ["checkm8-pongo"] # checkra1n's device list (checkra.in); boots Orchard through checkra1n (Yojx21, RAM hardware-check, orchard#685, 2026-12-08); from two x86_64 Linux hosts (Kubuntu) the ibss route ended in recovery after gaster (iOS removed) and checkra1n reached Checkmate but no PongoOS; from an Intel Mac with iOS 12.5.8, checkra1n booted iOS but its SSH server did not accept the installer's connection (li0nic, orchard#618, 2026-12-08)
 entries = ["checkra1n"]
 
 [kernel]

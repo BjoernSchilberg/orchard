@@ -22,6 +22,8 @@ results only: a setup nobody tried gets no row.
   into Apple silicon Macs, and one reached Linux in 2 of 5 runs.
 - **A USB 2.0 hub or dock between an Apple silicon Mac and the cable fixed
   several setups that failed on a direct USB-C port.**
+  One report goes the other way: an iPad mini 2 started by the ibss route
+  straight into an Apple silicon Mac, and dropped to recovery through a hub.
 - **Two hubs deep** broke the install stream once (`disabled by hub (EMI?)`
   in the kernel log); a direct port fixed it.
 - **Raspberry Pi 5:** PongoOS never came up on USB with an iPad mini 2
@@ -60,6 +62,12 @@ Outcomes, in boot-chain order:
 
 | Reported | Device | Host | Host OS | Connection | Cable | Result | Reporter, source |
 |---|---|---|---|---|---|---|---|
+| 2026-12-08 | iPad Air 2 Cellular (j82) | Apple silicon Mac (M1 MacBook Air) | macOS | USB-C → USB 2.0 hub | non-Apple USB-A–Lightning | works, no replug (ibss route, whole-disk install with iOS removed, first try) | regas999, [#714](https://github.com/OrchardLinux/orchard/issues/714) |
+| 2026-12-08 | iPad Air 2 Cellular (j82) | Apple silicon Mac (M1 MacBook Air) | macOS | USB-C → USB 2.0 hub | non-Apple USB-A–Lightning | fails: no PongoOS (palera1n and checkra1n routes, 0/10, iOS removed) | regas999, [#714](https://github.com/OrchardLinux/orchard/issues/714) |
+| 2026-12-08 | iPhone SE (n69) | Intel PC | CachyOS Linux | USB-A direct | non-Apple USB-A–Lightning | works, 1 replug at each exploit start | SeanPedersen, [#686](https://github.com/OrchardLinux/orchard/issues/686) |
+| 2026-12-08 | iPad mini 2 (j85) | Apple silicon Mac | macOS | USB-C direct | not stated | works (ibss route, first try) | cDurham, [#643](https://github.com/OrchardLinux/orchard/issues/643) |
+| 2026-12-08 | iPad mini 2 (j85) | Apple silicon Mac | macOS | USB hub | not stated | fails: no PongoOS (ibss route: recovery right after the patch) | cDurham, [#643](https://github.com/OrchardLinux/orchard/issues/643) |
+| 2026-12-08 | iPad mini 2 (j85) | Apple silicon Mac | macOS | USB-C direct, and through a hub | not stated | fails: no PongoOS (checkra1n route, 0/6: left USB after `Checkmate`, or PongoOS then recovery) | cDurham, [#643](https://github.com/OrchardLinux/orchard/issues/643) |
 | 2026-12-06 | iPad Pro 12.9-inch (j99a) | Apple silicon Mac (M1 Max) | macOS | USB-C direct | Apple USB-C–Lightning | fails: no download mode (1/1): DFU by `orchard dfu enter`, palera1n reached `Checkmate?`, then the device left USB and stayed on a black screen, not iOS, until a forced restart | eirikhm, this pull request |
 | 2026-12-04 | iPad Air 2 | Apple silicon Mac | macOS | older USB hub | non-Apple USB-A–Lightning | works, no replug | ricktav, Discord |
 | 2026-12-04 | iPad Air 2 | Apple silicon Mac | macOS | older USB hub | non-Apple USB-A–Lightning | works, 1 replug ("same for me", answering henrikklee's one-replug report) | thinktwo, Discord |
