@@ -515,6 +515,12 @@
       "usb_network",
       "usb_serial"
     ],
+    "j42d": [
+      "storage_read",
+      "storage_write",
+      "usb_network",
+      "usb_serial"
+    ],
     "j71": [
       "accelerometer",
       "audio_input",

@@ -6,6 +6,8 @@ kind = "hardware.device"
 profile = "d221"
 name = "iPhone X (GSM)"
 apple_products = ["iPhone10,6"]
+# Apple's page gives one list for the iPhone X and does not tell D22 (iPhone10,3) and D221 (iPhone10,6) apart: each lists all of them.
+model_numbers = ["A1865", "A1901", "A1902"]
 dt_compatible = ["apple,d221"]
 
 # BDID: read from the unit's DFU serial string (CPID:8015 BDID:0E), cross-checked

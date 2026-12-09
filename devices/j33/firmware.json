@@ -1,0 +1,20 @@
+{
+  "schema": 2,
+  "device": "AppleTV3,1",
+  "ipsw": {
+    "version": "8.4.1",
+    "build": "12H523",
+    "url": "https://secure-appldnld.apple.com/tvOS7.2.1/031-51855-20160222-F7CF70F2-D725-11E5-8497-6A85919DCAD8/AppleTV3,1_8.4.1_12H523_Restore.ipsw",
+    "bytes": 919469172,
+    "sha256": "0ca8b3ba906d810842767dda9a1d616a5f31f1807372db4c06fbde38b5d91ff8"
+  },
+  "inputs": {
+    "DeviceTree.img3": {
+      "ipsw": {
+        "zip": "Firmware/all_flash/all_flash.j33ap.production/DeviceTree.j33ap.img3"
+      },
+      "sha256": "fdedcb9986c782969b0b6bc0d393c41287b5ac09b6cc97109d8b590651469554"
+    }
+  },
+  "outputs": []
+}

@@ -7,6 +7,8 @@ kind = "hardware.device"
 profile = "d201"
 name = "iPhone 8 (GSM)"
 apple_products = ["iPhone10,4"]
+# Apple's page gives one list for the iPhone 8 and does not tell D20 (iPhone10,1) and D201 (iPhone10,4) apart: each lists all of them.
+model_numbers = ["A1863", "A1905", "A1906"]
 dt_compatible = ["apple,d201"]
 
 [match.dfu]

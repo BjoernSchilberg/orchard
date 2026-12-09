@@ -7,6 +7,7 @@ kind = "hardware.device"
 profile = "n94"
 name = "iPhone 4s"
 apple_products = ["iPhone4,1"]
+model_numbers = ["A1431", "A1387"]
 
 [match.dfu]
 chip = 0x8940

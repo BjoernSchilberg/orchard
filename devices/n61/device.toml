@@ -6,6 +6,7 @@ kind = "hardware.device"
 profile = "n61"
 name = "iPhone 6"
 apple_products = ["iPhone7,2"]
+model_numbers = ["A1549", "A1586", "A1589"]
 dt_compatible = ["apple,n61"]
 
 # Observed on N61AP in DFU; T7000 identifies itself as CPID 7000.

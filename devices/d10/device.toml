@@ -6,6 +6,8 @@ kind = "hardware.device"
 profile = "d10"
 name = "iPhone 7 (Qualcomm)"
 apple_products = ["iPhone9,1"]
+# Apple's page gives one list for the iPhone 7 and does not tell D10 (iPhone9,1) and D101 (iPhone9,3) apart: each lists all of them.
+model_numbers = ["A1660", "A1778", "A1779"]
 dt_compatible = ["apple,d10"]
 
 # BDID: ApBoardID/ApChipID of the d10ap identities in the 19H422 (iOS 15.8.8) BuildManifest.plist;

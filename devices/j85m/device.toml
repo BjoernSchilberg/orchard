@@ -7,6 +7,7 @@ kind = "hardware.device"
 profile = "j85m"
 name = "iPad mini 3 (Wi-Fi)"
 apple_products = ["iPad4,7"]
+model_numbers = ["A1599"]
 dt_compatible = ["apple,j85m"]
 
 [match.dfu]

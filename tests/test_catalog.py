@@ -1,6 +1,7 @@
 """The catalog stays consistent: boards, chips, methods, boot recipes and the matrix."""
 import importlib.machinery
 import importlib.util
+import io
 import json
 from pathlib import Path
 import re
@@ -230,6 +231,22 @@ class Catalog(unittest.TestCase):
                 with self.subTest(board=path.parent.name):
                     self.assertEqual(set(described['features']), set(labels))
 
+    def test_every_board_names_its_apple_model_numbers(self):
+        for path in DESCRIPTORS:
+            with self.subTest(board=path.parent.name):
+                numbers = tomllib.loads(path.read_text())['device'].get('model_numbers', [])
+                self.assertTrue(numbers)
+                self.assertTrue(all(re.fullmatch(r'A[0-9]{4}', number) for number in numbers), numbers)
+
+    def test_the_apple_tvs_in_range_are_described(self):
+        # Apple TV (3rd generation) and its Rev A (A5), Apple TV HD (A8), Apple TV 4K (1st and
+        # 2nd generation, A10X and A12). The A4 Apple TV (2nd generation) and the A15 and later
+        # Apple TV 4K are outside chips/.
+        found = {tomllib.loads(path.read_text())['device']['apple_products'][0]: path.parent.name
+                 for path in DESCRIPTORS if 'AppleTV' in path.read_text()}
+        self.assertEqual(found, {'AppleTV3,1': 'j33', 'AppleTV3,2': 'j33i', 'AppleTV5,3': 'j42d',
+                                 'AppleTV6,2': 'j105a', 'AppleTV11,1': 'j305'})
+
     def test_the_a9s_name_their_foundry(self):
         self.assertEqual(CHIPS[0x8000]['foundry'], 'Samsung')
         self.assertEqual(CHIPS[0x8003]['foundry'], 'TSMC')
@@ -447,6 +464,13 @@ class DevicePages(unittest.TestCase):
             self.assertIn(f'{board}.md', pages)
             self.assertIn('driver binds', pages[f'{board}.md'])
 
+    def test_the_model_numbers_are_on_the_page(self):
+        pages = self.pages()
+        for board, (described, _) in self.supported().items():
+            with self.subTest(board=board):
+                line = f'- **Model numbers:** {", ".join(described["device"]["model_numbers"])}'
+                self.assertEqual(pages[f'{board}.md'].splitlines().count(line), 1, line)
+
     def test_the_overview_links_every_name_to_its_page(self):
         text = tool().render()
         pages = self.pages()
@@ -511,6 +535,15 @@ class BuildChoice(unittest.TestCase):
         self.assertEqual(self.choose({}), ('13G36', 'newest'))
 
 
+class Generation(unittest.TestCase):
+    def test_a_product_without_a_restore_ipsw_is_skipped(self):
+        # api.ipsw.me lists the Apple TV 4K (AppleTV6,2) with no firmwares key: Apple publishes only OTAs.
+        generate = tool()
+        generate.request = lambda url, *args, **kwargs: io.BytesIO(b'{"identifier": "AppleTV6,2"}')
+        board = {'boardconfig': 'J105aAP', 'cpid': 0x8011, 'bdid': 0x02}
+        self.assertIsNone(generate.generate(('AppleTV6,2', 'Apple TV 4K', board, 1), generate.chips(), {}, None))
+
+
 class IdentityOnlyBoards(unittest.TestCase):
     """A board with no [kernel] is recognised, but nothing tries to build or install it."""
 
@@ -537,7 +570,7 @@ class InferredInstall(unittest.TestCase):
         self.assertEqual(boards, {'d10', 'd101', 'd11', 'd111', 'd20', 'd201', 'd21', 'd211', 'd22', 'd221',
                                   'j105a', 'j120', 'j121', 'j127', 'j128', 'j171', 'j172', 'j207', 'j208', 'j71', 'j71b', 'j71s', 'j71t', 'j72', 'j72b', 'j72s',
                                   'j72t', 'j73', 'j81', 'j82', 'j85', 'j85m', 'j86', 'j86m', 'j87', 'j87m',
-                                  'j96', 'j97', 'j98a', 'j99a', 'n102', 'n51', 'n53', 'n56', 'n61', 'n66', 'n66m', 'n69', 'n69u', 'n71', 'n71m',
+                                  'j42d', 'j96', 'j97', 'j98a', 'j99a', 'n102', 'n51', 'n53', 'n56', 'n61', 'n66', 'n66m', 'n69', 'n69u', 'n71', 'n71m',
                                   # prepared by usbliter8 (A12, A13) or a Pico checkm8 stick or kDFU (A5)
                                   'd321', 'd331', 'd331p', 'j171a', 'j172a', 'j210', 'j211', 'j217', 'j218', 'n841',
                                   'd421', 'd431', 'd79', 'j181', 'j182', 'n104',

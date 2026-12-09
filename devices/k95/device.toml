@@ -7,6 +7,7 @@ kind = "hardware.device"
 profile = "k95"
 name = "iPad 2 (CDMA)"
 apple_products = ["iPad2,3"]
+model_numbers = ["A1397"]
 
 [match.dfu]
 chip = 0x8940

@@ -7,6 +7,7 @@ kind = "hardware.device"
 profile = "j217"
 name = "iPad Air 3 (Wi-Fi)"
 apple_products = ["iPad11,3"]
+model_numbers = ["A2152"]
 dt_compatible = ["apple,j217"]
 
 [match.dfu]

@@ -1,0 +1,15 @@
+# A5 (S5L8947X): facts about the silicon, shared by every board on it. Apple
+# calls it a single-core A5 (Apple TV (3rd generation) tech specs,
+# https://support.apple.com/en-us/112429); only the Apple TV (3rd generation)
+# Rev A (J33i) uses it.
+schema = 1
+kind = "hardware.chip"
+cpid = 0x8947
+name = "A5"
+soc = "s5l8947x"
+architecture = "arm"
+image_format = "img3"
+
+[evidence]
+cpid = "ApChipID 0x8947 in the BuildManifest of the AppleTV3,2 12H1006 IPSW (devices/j33i/firmware.json); api.ipsw.me names the platform s5l8947x"
+image_format = "DeviceTree.j33iap.img3 in that IPSW is an IMG3 (magic 3gmI), as on every A5"

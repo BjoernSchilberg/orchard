@@ -7,6 +7,8 @@ kind = "hardware.device"
 profile = "j320"
 name = "iPad Pro 3 (12.9-inch, Wi-Fi)"
 apple_products = ["iPad8,5"]
+# Apple's page gives one list for the Wi-Fi iPad Pro 12.9-inch (3rd generation) and does not tell J320 (iPad8,5) and the 1 TB J320x (iPad8,6) apart: each lists all of them.
+model_numbers = ["A1876"]
 
 [match.dfu]
 chip = 0x8027

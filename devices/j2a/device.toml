@@ -9,6 +9,8 @@ kind = "hardware.device"
 profile = "j2a"
 name = "iPad 3 (GSM)"
 apple_products = ["iPad3,3"]
+# Apple's page: A1430 is the Wi-Fi + Cellular iPad (3rd generation), A1403 the Verizon (VZ) one, the CDMA board J2.
+model_numbers = ["A1430"]
 dt_compatible = ["apple,j2aap"]
 
 [match.dfu]

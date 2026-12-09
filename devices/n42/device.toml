@@ -6,6 +6,8 @@ kind = "hardware.device"
 profile = "n42"
 name = "iPhone 5 (Global)"
 apple_products = ["iPhone5,2"]
+# Apple's page gives one list for the iPhone 5 and does not tell N41 (iPhone5,1) and N42 (iPhone5,2) apart: each lists all of them.
+model_numbers = ["A1428", "A1429", "A1442"]
 dt_compatible = ["apple,n42ap"]
 
 [match.dfu]

@@ -8,6 +8,8 @@ profile = "n71"
 name = "iPhone 6s (S8000)"
 short_name = "iPhone 6s"
 apple_products = ["iPhone8,1"]
+# Apple's page gives one list for the iPhone 6s and does not tell the Samsung (N71) and TSMC (N71m) boards apart: each lists all of them.
+model_numbers = ["A1633", "A1688", "A1700"]
 dt_compatible = ["apple,n71"]
 
 [match.dfu]

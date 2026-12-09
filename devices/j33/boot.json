@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "device": "AppleTV3,1",
+  "firmware": [
+    {
+      "ipsw": {
+        "version": "8.4.1",
+        "build": "12H523",
+        "url": "https://secure-appldnld.apple.com/tvOS7.2.1/031-51855-20160222-F7CF70F2-D725-11E5-8497-6A85919DCAD8/AppleTV3,1_8.4.1_12H523_Restore.ipsw",
+        "bytes": 919469172,
+        "sha256": "0ca8b3ba906d810842767dda9a1d616a5f31f1807372db4c06fbde38b5d91ff8"
+      },
+      "selected_by": "chip-reference",
+      "inputs": {
+        "BuildManifest.plist": {
+          "ipsw": {
+            "zip": "BuildManifest.plist"
+          },
+          "sha256": "3806bb676ba21f042c49840d8013c010c7e3f05cf5b3ede786bc90b67da23f1a"
+        },
+        "iBSS": {
+          "ipsw": {
+            "zip": "Firmware/dfu/iBSS.j33.RELEASE.dfu"
+          },
+          "sha256": "362034426ecf27be617cec2b344188313f9985f5ae3aca436a2175002162ad71"
+        },
+        "iBEC": {
+          "ipsw": {
+            "zip": "Firmware/dfu/iBEC.j33.RELEASE.dfu"
+          },
+          "sha256": "875a09c67b291c12cf076a8c1179bf7108a5fcada8d3635d2f63ff307e99696f"
+        },
+        "DeviceTree": {
+          "ipsw": {
+            "zip": "Firmware/all_flash/all_flash.j33ap.production/DeviceTree.j33ap.img3"
+          },
+          "sha256": "fdedcb9986c782969b0b6bc0d393c41287b5ac09b6cc97109d8b590651469554"
+        }
+      }
+    }
+  ],
+  "methods": {}
+}

@@ -27,6 +27,7 @@ Every device Orchard installs on. ✅ works · ❌ doesn't work yet · – no su
 | [iPad mini 3 (Wi-Fi)](devices/j85m.md) | A7 | ✅ | 🤔 | ✅ | ✅ | 🤔 | ✅ | ✅ | ✅ | ✅ | [en3r0](https://github.com/en3r0) |
 | [iPhone 5s (GSM)](devices/n51.md) | A7 | ✅ | 🤔 | ✅ | ✅ | 🤔 | ✅ | ✅ | 🤔 | ✅ | [ashtonamory](https://github.com/ashtonamory) |
 | [iPhone 5s (Global)](devices/n53.md) | A7 | 🤔 | 🤔 | ✅ | 🤔 | 🤔 | 🤔 | ✅ | 🤔 | ✅ | [Yojx21](https://github.com/Yojx21) |
+| [Apple TV HD](devices/j42d.md) | A8 | 🤔 | ❌ | – | ❌ | ❌ | ❌ | – | 🤔 | – | – |
 | [iPad mini 4 (Cellular)](devices/j97.md) | A8 | ✅ | 🤔 | ✅ | ✅ | ❌ | ❌ | ✅ | 🤔 | ❌ | [kiteeiichi074](https://github.com/kiteeiichi074), [vrazdalovschi](https://github.com/vrazdalovschi) |
 | [iPad mini 4 (Wi-Fi)](devices/j96.md) | A8 | ✅ | ✅ | ✅ | ✅ | ❌ | ❌ | ✅ | ✅ | ❌ | [tcballard](https://github.com/tcballard) |
 | [iPhone 6](devices/n61.md) | A8 | ✅ | ✅ | ✅ | ✅ | 🤔 | ✅ | ✅ | ✅ | ❌ | [Yojx21](https://github.com/Yojx21), [amethyst-oak](https://github.com/amethyst-oak), [jeroentrappers](https://github.com/jeroentrappers), [tcballard](https://github.com/tcballard) |
@@ -95,12 +96,13 @@ Which A9 do I have? iOS doesn't show it. In DFU mode, `orchard install` names th
 | Chip | SoC | CPID | Core | Page size | Platform | Stages | GPU (dEQP) | Boards | In build | Device tree |
 | --- | --- | --- | --- | ---: | --- | --- | --- | ---: | ---: | ---: |
 | A5 | S5L8940X | `0x8940` | – | – | apple-armv7 | iBSS + iBEC | – | 4 | 0 | 0 |
-| A5 | S5L8942X | `0x8942` | – | – | apple-armv7 | iBSS + iBEC | – | 4 | 1 | 1 |
+| A5 | S5L8942X | `0x8942` | – | – | apple-armv7 | iBSS + iBEC | – | 5 | 1 | 1 |
+| A5 | S5L8947X | `0x8947` | – | – | – | – | – | 1 | 0 | 0 |
 | A5X | S5L8945X | `0x8945` | – | – | apple-armv7 | iBSS + iBEC | – | 3 | 2 | 2 |
 | A6 | S5L8950X | `0x8950` | – | – | apple-armv7 | iBSS + iBEC | – | 4 | 1 | 2 |
 | A6X | S5L8955X | `0x8955` | – | – | apple-armv7 | iBSS + iBEC | – | 3 | 3 | 3 |
 | A7 | S5L8960X | `0x8960` | cyclone | 4096 | apple-4k | iBSS + iBEC | – | 11 | 11 | 11 |
-| A8 | T7000 | `0x7000` | typhoon | 4096 | apple-4k | iBSS + iBEC | – | 5 | 5 | 5 |
+| A8 | T7000 | `0x7000` | typhoon | 4096 | apple-4k | iBSS + iBEC | – | 6 | 6 | 6 |
 | A8X | T7001 | `0x7001` | typhoon | 4096 | apple-4k | iBSS + iBEC | – | 2 | 2 | 2 |
 | A9 | S8000 | `0x8000` | twister | 16384 | apple-16k | iBSS + iBEC | – | 5 | 5 | 5 |
 | A9 | S8003 | `0x8003` | twister | 16384 | apple-16k | iBSS + iBEC | – | 5 | 5 | 5 |
@@ -108,7 +110,7 @@ Which A9 do I have? iOS doesn't show it. In DFU mode, `orchard install` names th
 | A10 | T8010 | `0x8010` | hurricane | 16384 | apple-16k | iBSS | – | 8 | 8 | 8 |
 | A10X | T8011 | `0x8011` | hurricane | 16384 | apple-16k | iBSS | – | 5 | 5 | 5 |
 | A11 | T8015 | `0x8015` | monsoon | 16384 | apple-16k | iBSS | – | 6 | 6 | 6 |
-| A12 | T8020 | `0x8020` | vortex | 16384 | apple-16k | iBSS | – | 10 | 10 | 10 |
+| A12 | T8020 | `0x8020` | vortex | 16384 | apple-16k | iBSS | – | 11 | 10 | 10 |
 | A12X | T8027 | `0x8027` | vortex | 16384 | – | iBSS | – | 12 | 0 | 0 |
 | A13 | T8030 | `0x8030` | lightning | 16384 | apple-16k | iBSS | – | 6 | 6 | 6 |
 
@@ -120,10 +122,12 @@ Which A9 do I have? iOS doesn't show it. In DFU mode, `orchard install` names th
 | A5 | iPad 2 (GSM) | `k94` | iPad2,2 | known | – | ibss-m1n1 | – | – | 12H321 |
 | A5 | iPad 2 (CDMA) | `k95` | iPad2,3 | known | – | ibss-m1n1 | – | – | 12H321 |
 | A5 | iPhone 4s | `n94` | iPhone4,1 | known | – | ibss-m1n1 | – | – | 12H321 |
+| A5 | Apple TV (3rd generation) | `j33` | AppleTV3,1 | known | – | ibss-m1n1 | yes | – | 12H523 |
 | A5 | iPad 2 (Mid 2012) | `k93a` | iPad2,4 | known | – | ibss-m1n1 | – | – | 12H321 |
 | A5 | iPad mini 1 (Wi-Fi) | `p105` | iPad2,5 | supported | yes | ibss-m1n1, jailbreak-kdfu, recovery-autogo | yes | yes | 12H321 |
 | A5 | iPad mini (GSM) | `p106` | iPad2,6 | known | – | ibss-m1n1 | – | – | 12H321 |
 | A5 | iPad mini (Global) | `p107` | iPad2,7 | known | – | ibss-m1n1 | – | – | 12H321 |
+| A5 | Apple TV (3rd generation, Rev A) | `j33i` | AppleTV3,2 | known | – | ibss-m1n1 | yes | – | 12H1006 |
 | A5X | iPad 3 (Wi-Fi) | `j1` | iPad3,1 | supported | – | ibss-m1n1, jailbreak-kdfu | yes | yes | 13G36 |
 | A5X | iPad 3 (CDMA) | `j2` | iPad3,2 | known | – | ibss-m1n1 | – | – | 13G37 |
 | A5X | iPad 3 (GSM) | `j2a` | iPad3,3 | supported | – | ibss-m1n1, jailbreak-kdfu | yes | yes | 13G37 |
@@ -145,6 +149,7 @@ Which A9 do I have? iOS doesn't show it. In DFU mode, `orchard install` names th
 | A7 | iPad mini 3 (China) | `j87m` | iPad4,9 | supported | yes | checkm8-pongo | yes | yes | 16H88 |
 | A7 | iPhone 5s (GSM) | `n51` | iPhone6,1 | supported | yes | checkm8-pongo | yes | yes | 16H88 |
 | A7 | iPhone 5s (Global) | `n53` | iPhone6,2 | supported | yes | checkm8-pongo | yes | yes | 16H88 |
+| A8 | Apple TV HD | `j42d` | AppleTV5,3 | supported | yes | checkm8-pongo | yes | yes | 23L781 |
 | A8 | iPad mini 4 (Wi-Fi) | `j96` | iPad5,1 | supported | yes | checkm8-pongo | yes | yes | 19H422 |
 | A8 | iPad mini 4 (Cellular) | `j97` | iPad5,2 | supported | yes | checkm8-pongo | yes | yes | 19H422 |
 | A8 | iPod touch 6 | `n102` | iPod7,1 | supported | yes | checkm8-pongo | yes | yes | 16H88 |
@@ -194,6 +199,7 @@ Which A9 do I have? iOS doesn't show it. In DFU mode, `orchard install` names th
 | A12 | iPad mini 5 (Cellular) | `j211` | iPad11,2 | supported | yes | custom-dfu-recovery | yes | yes | 22G100 |
 | A12 | iPad Air 3 (Wi-Fi) | `j217` | iPad11,3 | supported | yes | custom-dfu-recovery | yes | yes | 22G100 |
 | A12 | iPad Air 3 (Cellular) | `j218` | iPad11,4 | supported | yes | custom-dfu-recovery | yes | yes | 22G100 |
+| A12 | Apple TV 4K (2nd generation) | `j305` | AppleTV11,1 | known | – | – | yes | – | – |
 | A12 | iPhone XR | `n841` | iPhone11,8 | supported | yes | custom-dfu-recovery | yes | yes | 22H374 |
 | A12X | iPad Pro 3 (11-inch, Wi-Fi) | `j317` | iPad8,1 | known | – | – | – | – | 22G100 |
 | A12X | iPad Pro 3 (11-inch, Wi-Fi, 1TB Model) | `j317x` | iPad8,2 | known | – | – | – | – | 22G100 |

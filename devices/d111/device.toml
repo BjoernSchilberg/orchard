@@ -6,6 +6,8 @@ kind = "hardware.device"
 profile = "d111"
 name = "iPhone 7 Plus (Intel)"
 apple_products = ["iPhone9,4"]
+# Apple's page gives one list for the iPhone 7 Plus and does not tell D11 (iPhone9,2) and D111 (iPhone9,4) apart: each lists all of them.
+model_numbers = ["A1661", "A1784", "A1785"]
 dt_compatible = ["apple,d111"]
 
 # BDID: ApBoardID/ApChipID of the d111ap identities in the 19H422 (iOS 15.8.8) BuildManifest.plist;

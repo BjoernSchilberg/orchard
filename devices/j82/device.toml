@@ -8,6 +8,7 @@ kind = "hardware.device"
 profile = "j82"
 name = "iPad Air 2 (Cellular)"
 apple_products = ["iPad5,4"]
+model_numbers = ["A1567"]
 dt_compatible = ["apple,j82"]
 
 # BDID: ApChipID/ApBoardID of the j82ap identities in the 19H422 (iPadOS 15.8.8) BuildManifest.plist.

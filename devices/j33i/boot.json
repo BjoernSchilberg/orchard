@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "device": "AppleTV3,2",
+  "firmware": [
+    {
+      "ipsw": {
+        "version": "8.4.7",
+        "build": "12H1006",
+        "url": "https://updates.cdn-apple.com/2022/ios/002-77717-20220309-806B4BF8-FF71-4485-9BB8-3E2D10E3D1D8/AppleTV3,2_8.4.3_12H1006_Restore.ipsw",
+        "bytes": 919031531,
+        "sha256": "f99255580f3fff81932a91f62c1f82a04d432b1b32a43f9350f068d2568a4961"
+      },
+      "selected_by": "firmware-recipe",
+      "inputs": {
+        "BuildManifest.plist": {
+          "ipsw": {
+            "zip": "BuildManifest.plist"
+          },
+          "sha256": "3cb9afcb66de0ed603a185427ccacf4c224144f8b24c6a8ff0815b9000d5bbc5"
+        },
+        "iBSS": {
+          "ipsw": {
+            "zip": "Firmware/dfu/iBSS.j33i.RELEASE.dfu"
+          },
+          "sha256": "480e2950379c542a90242a21e408e3d55e876506bd0143c2a26b9692341c9353"
+        },
+        "iBEC": {
+          "ipsw": {
+            "zip": "Firmware/dfu/iBEC.j33i.RELEASE.dfu"
+          },
+          "sha256": "10c40614b0f708c692c770c7b5cdf931c11c26d3e52b9017d06e8fa68002054d"
+        },
+        "DeviceTree": {
+          "ipsw": {
+            "zip": "Firmware/all_flash/all_flash.j33iap.production/DeviceTree.j33iap.img3"
+          },
+          "sha256": "058474f5a136eaccd67feaaab20fe2dec2b5d217f8270eb7c32940a75671e145"
+        }
+      }
+    }
+  ],
+  "methods": {}
+}

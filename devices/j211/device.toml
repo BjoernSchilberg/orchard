@@ -7,6 +7,7 @@ kind = "hardware.device"
 profile = "j211"
 name = "iPad mini 5 (Cellular)"
 apple_products = ["iPad11,2"]
+model_numbers = ["A2124", "A2126", "A2125"]
 dt_compatible = ["apple,j211"]
 
 [match.dfu]

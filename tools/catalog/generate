@@ -49,7 +49,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEVICES = ROOT / 'devices'
 API = 'https://api.ipsw.me/v4'
 HEADERS = {'User-Agent': 'orchard-catalog-generator'}
-FAMILIES = ('iPad', 'iPhone')
+FAMILIES = ('iPad', 'iPhone', 'AppleTV')
 INPUTS = ('iBSS', 'iBEC', 'DeviceTree')
 MATRIX = ROOT / 'docs/compatibility.md'
 PAGES = ROOT / 'docs/devices'  # one generated page per supported board
@@ -244,7 +244,9 @@ def generate(item, known, trees, tree):
     model = board['boardconfig'].lower()
     profile = model.removesuffix('ap')
     chip = known[board['cpid']]
-    firmwares = json.load(request(f'{API}/device/{product}?type=ipsw'))['firmwares']
+    firmwares = json.load(request(f'{API}/device/{product}?type=ipsw')).get('firmwares', [])
+    if not firmwares:  # Apple publishes only OTA updates for it (the Apple TV 4K): nothing to read here
+        return None
     path = DEVICES / profile
     recipe = path / 'firmware.json'
     recipe_build = json.loads(recipe.read_text())['ipsw']['build'] if recipe.is_file() else None
@@ -284,7 +286,8 @@ def collect(tree):
         futures = {pool.submit(generate, item, known, trees, tree): item for item in items}
         for future in concurrent.futures.as_completed(futures):
             try:
-                results.append(future.result())
+                if (result := future.result()) is not None:
+                    results.append(result)
             except Exception as error:  # Report every board, not only the first failure.
                 failures.append(f'{futures[future][2]["boardconfig"]}: {error}')
     return sorted(results, key=lambda result: result['profile']), failures
@@ -665,6 +668,7 @@ def render_page(profile, device, text, chip, labels, report, wanted):
              f'- **Chip:** {chip_label(chip)} ({chip["soc"].upper()})',
              f'- **Board:** `{profile}` ({device["device"]["name"]})',
              f'- **Products:** {products}',
+             f'- **Model numbers:** {", ".join(device["device"].get("model_numbers", [])) or "–"}',
              f'- **Installs:** {"yes" if can_install(profile, device) else "not yet"}', '',
              '## Features', '',
              "✅ works · 🤔 should work · ❌ doesn't work yet · – no such hardware.", '']
