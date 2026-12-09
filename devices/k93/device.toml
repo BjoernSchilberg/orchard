@@ -25,7 +25,7 @@ entries = ["pico-checkm8", "kdfu"]
 
 [support]
 status = "supported"
-tested_by = ["tlconde"]
+tested_by = ["tlconde"] # orchard#711: RAM boot by recovery-autogo with Omarchy A as root over a USB network block device (2026-12-08)
 
 # States: working, untested, missing, none (features.toml).
 # Results of 2026-12-08 on one unit: orchard's published apple-armv7 kernel and
@@ -38,15 +38,15 @@ display = "working" # 1024x768; Omarchy A (labwc, Quickshell) on the apple-sgx o
 screen_off = "untested"
 backlight = "working" # PMU WLED, brightness 0..2047.
 gpu_desktop = "working" # apple-sgx with 12H321 sgx543.fw and gl-event.pds: omarchy-gpu-probe passed (renderer PowerVR SGX543MP2), labwc and Quickshell drew through GLES2, and apple-sgx counted 3,497 direct-scanout flips with no copies.
-touch = "working" # apple-z2 with K93.mtprops, booted by Project Cascadia's userspace z2-boot through the driver's /dev/hx-touch before the session starts; drove the desktop and the on-screen keyboard. labwc must map touch to the apple-sgx output, not simpledrm's.
+touch = "working" # Only with Project Cascadia's userspace z2-boot, which Orchard doesn't ship: it loaded K93.mtprops through the driver's /dev/hx-touch before the session started; touch then drove the desktop and the on-screen keyboard. With Orchard's own boot, touch does not start yet. labwc must map touch to the apple-sgx output, not simpledrm's.
 buttons = "working" # Home raised its GPIO interrupt and ran omarchy-home-button; volume up and down worked (owner report); the side switch reports its position.
-accelerometer = "working" # LIS331DLH; rotation followed the device with ACCEL_MOUNT_MATRIX -I set by a udev rule. The tree's matrix for it is the identity, which turns the screen upside down.
+accelerometer = "working" # LIS331DLH; rotation was right only after a manual fix: ACCEL_MOUNT_MATRIX -I set by a hand-written udev rule. With the tree's matrix (the identity) the screen is upside down.
 gyroscope = "untested"
 light_sensor = "untested"
 touch_id = "none"
-storage_read = "missing" # Not tried; whether the P105 SFTL reader fits K93's NAND is open.
+storage_read = "missing" # Not tried. K93's flash is raw MLC NAND behind H2FMI with BCH, not PPN: the P105 SFTL reader and the PPN driver must never be pointed at it (s5l8940x-k93.dts). Internal storage needs a raw-NAND driver.
 storage_write = "missing"
-wifi = "working" # BCM4329 on SDIO (brcmfmac) with 12H321 second.bin and second.txt; joined WPA2 from Omarchy A's settings, DHCP, HTTPS pages in Omaweb. The NVRAM needs a macaddr= line, or the firmware never brings wl up.
+wifi = "working" # BCM4329 on SDIO (brcmfmac) with 12H321 second.bin and second.txt; joined WPA2 from Omarchy A's settings, DHCP, HTTPS pages in Omaweb. Only after a macaddr= line was added to the NVRAM by hand: without it the firmware never brings wl up, and Orchard doesn't add it yet.
 bluetooth_input = "untested"
 bluetooth_audio = "untested"
 cellular = "none"
