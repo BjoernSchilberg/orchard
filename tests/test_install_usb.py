@@ -22,6 +22,7 @@ import zlib
 from orchard import install_layout
 from install_files import install_device as D
 import host_tables
+import kernel_source
 from orchard.hardware import ROOT
 
 SOURCE = ROOT / 'boot/initramfs/recovery/orchard-install-usb.c'
@@ -877,11 +878,11 @@ int main(void) {{
     def test_the_install_system_can_add_its_functionfs_instance(self):
         # The legacy g_ffs gadget, built in, puts f_fs into single-device mode: every
         # configfs ffs.* instance after it fails with EBUSY, and the receiver never starts.
-        for config in sorted((ROOT / 'kernel/configs').glob('*/config')):
-            settings = config.read_text().splitlines()
+        for platform in ('apple-16k', 'apple-4k', 'apple-armv7'):
+            settings = kernel_source.defconfig(platform)
             if 'CONFIG_USB_CONFIGFS_F_FS=y' not in settings:
                 continue
-            with self.subTest(config.parent.name):
+            with self.subTest(platform):
                 self.assertNotIn('CONFIG_USB_FUNCTIONFS=y', settings)
                 self.assertNotIn('CONFIG_USB_FUNCTIONFS=m', settings)
 

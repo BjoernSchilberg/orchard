@@ -6,7 +6,7 @@
 
 A platform is described by platforms/<name>.toml: its architecture, image,
 DTB directory, the lock that names its commit of OrchardLinux/linux, and its
-config. The file keeps its name from when a platform also had a patch series.
+defconfig. The file keeps its name from when a platform also had a patch series.
 """
 import json
 from pathlib import Path
@@ -65,11 +65,10 @@ def platform(name):
         raise ValueError(f'{descriptor}: kernel.arch must be one of {sorted(ARCHES)}')
     if not re.fullmatch(r'[A-Za-z0-9_.-]+', str(kernel.get('image', ''))):
         raise ValueError(f'{descriptor}: invalid kernel.image')
-    for key in ('dtbs', 'upstream', 'config'):
+    for key in ('dtbs', 'upstream'):
         _inside(kernel.get(key), f'kernel.{key}', descriptor)
-    for key in ('upstream', 'config'):
-        if not (REPO / kernel[key]).is_file():
-            raise ValueError(f'{descriptor}: kernel.{key} {kernel[key]} does not exist')
+    if not (REPO / kernel['upstream']).is_file():
+        raise ValueError(f"{descriptor}: kernel.upstream {kernel['upstream']} does not exist")
     if not re.fullmatch(r'[a-z0-9][a-z0-9_]*_defconfig', str(kernel.get('defconfig', ''))):
         raise ValueError(f'{descriptor}: kernel.defconfig must be a <name>_defconfig')
     if not re.fullmatch(r'[a-z0-9][a-z0-9._/-]*', str(kernel.get('branch', ''))):
@@ -77,7 +76,7 @@ def platform(name):
     if kernel.get('loader') not in LOADERS:
         raise ValueError(f'{descriptor}: kernel.loader must be one of {sorted(LOADERS)}')
     return {'platform': platform_name, **{key: kernel[key] for key in
-            ('arch', 'image', 'dtbs', 'upstream', 'config', 'defconfig', 'branch', 'loader')}}
+            ('arch', 'image', 'dtbs', 'upstream', 'defconfig', 'branch', 'loader')}}
 
 
 if __name__ == '__main__':

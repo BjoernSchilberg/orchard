@@ -551,6 +551,11 @@ is missing or empty.
 
 ### Building
 
+- The kernel configuration comes from the kernel's own defconfig: every build
+  makes its `.config` from the commit it builds, so a kernel change to a
+  defconfig no longer needs an orchard change. Orchard keeps no copy, and
+  `tools/kernel-tree/take` is gone. Every dev build and release publishes
+  each platform's expanded configuration as `config-<platform>`.
 - Releases carry the newest kernel and m1n1 from their main branches, like
   dev builds, and name those commits in their notes and `release.json`:
   a merged kernel or m1n1 change reaches the next release without anyone

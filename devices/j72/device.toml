@@ -26,7 +26,7 @@ methods = ["checkm8-pongo"] # history/plans-and-reports/NATIVE-CLI-BOOT-2026-11-
 # three USB port resets did not bring it back and it started iPadOS (mrg1988, tools#182, 2026-12-05).
 
 [kernel]
-platform = "apple-4k"  # kernel/series/apple-4k, kernel/configs/apple-4k: A7 has no 16 KiB pages
+platform = "apple-4k"  # arch/arm64/configs/orchard_apple4k_defconfig in OrchardLinux/linux: A7 has no 16 KiB pages
 dtb = "s5l8960x-j72"   # arch/arm64/boot/dts/apple/<dtb>.dtb
 
 [firmware]

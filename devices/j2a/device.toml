@@ -25,7 +25,7 @@ entries = ["pico-checkm8", "kdfu"]
 # loader (his fork's devices/j2a/bringup/), which orchard does not run.
 
 [kernel]
-platform = "apple-armv7"  # kernel/series/apple-armv7, kernel/configs/apple-armv7
+platform = "apple-armv7"  # arch/arm/configs/orchard_applearmv7_defconfig in OrchardLinux/linux
 dtb = "s5l8945x-j2a"      # arch/arm/boot/dts/apple/<dtb>.dtb (linux#103)
 
 [firmware]

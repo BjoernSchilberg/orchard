@@ -517,6 +517,8 @@ jobs:
           for platform in apple-16k apple-4k apple-armv7; do
             mkdir -p "out/platforms/$platform"
             tar -xzf "out/downloads/kernel-components-$platform.tar.gz" -C "out/platforms/$platform"
+            # The configuration it was built with, expanded from the kernel's defconfig.
+            cp "out/platforms/$platform/components/kernel/config" "out/publication/config-$platform"
             if [[ $platform != apple-armv7 ]]; then
               cp -R out/components/boot out/components/quiet out/components/*.lock "out/platforms/$platform/components/"
             fi
@@ -571,7 +573,7 @@ jobs:
           python tools/catalog/generate publish --output out/publication --commit "$GITHUB_SHA"
           # The systems the Orchard app offers: with every build, so a new one reaches every app.
           cp distributions.toml out/publication/
-          (cd out/publication && sha256sum ./*.tar.gz ./*.bin ./*.macho ./component-keys.json ./platforms.toml ./platforms-armv7.toml ./catalog.json ./distributions.toml > SHA256SUMS)
+          (cd out/publication && sha256sum ./*.tar.gz ./*.bin ./*.macho ./config-* ./component-keys.json ./platforms.toml ./platforms-armv7.toml ./catalog.json ./distributions.toml > SHA256SUMS)
       - name: Attest public build
         if: toJSON(github.event.repository.private) == 'false'
         id: attest

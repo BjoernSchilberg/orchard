@@ -17,7 +17,7 @@ board = 0x18
 methods = ["checkm8-pongo"]
 
 [kernel]
-platform = "apple-16k" # kernel/series/apple-16k, kernel/configs/apple-16k
+platform = "apple-16k" # arch/arm64/configs/orchard_apple16k_defconfig in OrchardLinux/linux
 dtb = "t8010-j71b"     # arch/arm64/boot/dts/apple/<dtb>.dtb
 
 [firmware]

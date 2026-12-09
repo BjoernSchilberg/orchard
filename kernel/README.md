@@ -30,24 +30,15 @@ without an orchard pull request. The published `orchard-source.tar.gz`
 carries the locks as built.
 
 The committed locks name the commit a checkout's own `bin/orchard build`
-builds. `tools/kernel-tree/take` moves them to the branch heads (or to a
-commit you name) and writes the platform configs again from the tree's
-defconfigs: run it to build a newer kernel from a checkout, or when the
-kernel changes a defconfig (below).
+builds.
 
-**A kernel change that changes a defconfig needs an orchard pull request
-too.** The build refuses a config copy that is not what the commit's
-defconfig gives, so from the merge of such a kernel change on, every CI build
-fails until orchard's copy follows: run `tools/kernel-tree/take` and land its
-diff in an orchard pull request right after the kernel pull request merges
-(that pull request's own build already builds the new kernel commit). Say in
-its message which options change and why.
-
-`kernel/configs/<platform>/config` is the expanded copy of the tree's
-`arch/<arch>/configs/<defconfig>`. They are one config and the tree's is the
-source: change an option in the defconfig, in the kernel pull request. The
-build refuses a config that is not what the commit's defconfig gives. The
-copy stays: tests read option values from it.
+The configuration is the kernel's own: every build makes its `.config` with
+`make <defconfig>` from the commit it builds
+(`arch/<arch>/configs/<defconfig>`, named in `platforms/<platform>.toml`).
+Orchard keeps no copy, so a configuration change is a kernel pull request to
+the defconfig and nothing in orchard. The expanded configuration is left in
+the kernel output as `config`, and every dev build and release publishes it
+as `config-<platform>`.
 
 ## How it builds
 
@@ -66,8 +57,8 @@ so only those compile again. A tree with local edits is refused, never
 reset: save the edits, or build a tree of your own with `--kernel-tree`.
 Checkouts whose locks name different commits move the tree back and forth.
 A second build of the same tree waits for the first. The cache key of a built kernel is what
-determines it: the source tree, the config, the descriptor's arch, image and
-DTB directory, the toolchain image and `kernel-producer` in
+determines it: the source tree (its defconfig included), the descriptor's
+arch, image, DTB directory and defconfig name, the toolchain image and `kernel-producer` in
 `producers/contract.toml`, not the text of these scripts; raise that version when
 a change alters what they produce. Compiled objects also go
 into a compiler cache (ccache) next to the trees, `.../orchard/ccache/kernel/`,

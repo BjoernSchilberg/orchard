@@ -16,6 +16,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import tomllib
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,6 +91,12 @@ def read(path, platform='apple-16k'):
         text = shown.stdout
     _read[key] = text
     return text
+
+
+def defconfig(platform):
+    """The lines of PLATFORM's defconfig, the kernel configuration it is built with."""
+    kernel = tomllib.loads((ROOT / 'platforms' / f'{platform}.toml').read_text())['kernel']
+    return read(f"arch/{kernel['arch']}/configs/{kernel['defconfig']}", platform).splitlines()
 
 
 def function(source, label):

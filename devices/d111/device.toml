@@ -21,7 +21,7 @@ methods = ["checkm8-pongo"]
 # Not published yet: no d111 launcher release exists. Mirrors the j71b URL pattern.
 
 [kernel]
-platform = "apple-16k" # kernel/series/apple-16k, kernel/configs/apple-16k
+platform = "apple-16k" # arch/arm64/configs/orchard_apple16k_defconfig in OrchardLinux/linux
 dtb = "t8010-d111"     # arch/arm64/boot/dts/apple/<dtb>.dtb
 
 [firmware]

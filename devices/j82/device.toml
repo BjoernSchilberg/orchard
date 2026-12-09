@@ -20,7 +20,7 @@ board = 0x02
 methods = ["checkm8-pongo"] # installed whole-disk (iOS removed) through the ibss route from an M1 MacBook Air (USB 2.0 hub, non-Apple USB-A–Lightning) in 102 s, first try, about 20 s from DFU to boot with no replug; the palera1n and checkra1n routes reached PongoOS 0 of 10 times with iOS removed (regas999, orchard#618 and orchard#714, 2026-12-08)
 
 [kernel]
-platform = "apple-4k"  # kernel/series/apple-4k, kernel/configs/apple-4k: A8X has no 16 KiB pages
+platform = "apple-4k"  # arch/arm64/configs/orchard_apple4k_defconfig in OrchardLinux/linux: A8X has no 16 KiB pages
 dtb = "t7001-j82"       # arch/arm64/boot/dts/apple/<dtb>.dtb
 
 [firmware]

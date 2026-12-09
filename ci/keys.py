@@ -74,14 +74,14 @@ def source_key(root, platform):
     def series(*args):
         return subprocess.check_output([sys.executable, str(root / 'kernel/series.py'), *args], text=True)
     described = json.loads(series('--platform', platform))
-    paths = [described['upstream'], described['config'], 'kernel/Containerfile', 'kernel/install-toolchain']
+    paths = [described['upstream'], 'kernel/Containerfile', 'kernel/install-toolchain']
     # The modules its boards bring are built into the same bundle.
     modules = contract(root).get('board-modules')
     if modules:
         paths += [f'{modules}/{board}' for board in boards(root, platform) if (root / modules / board).is_dir()]
     return _hash({
         'platform': platform,
-        'build': {key: described[key] for key in ('arch', 'image', 'dtbs')},
+        'build': {key: described[key] for key in ('arch', 'image', 'dtbs', 'defconfig')},
         'recipes': recipe_entries(root, paths),
         'producer': contract(root)['kernel-producer'],
     })
