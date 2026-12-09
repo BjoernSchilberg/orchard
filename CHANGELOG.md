@@ -492,6 +492,14 @@ is missing or empty.
 
 ### Install & launch
 
+- The 32-bit boards (iPad 4, iPhone 5 and the other A5 and A6 devices)
+  install over USB without the live device tree, which the 32-bit m1n1
+  route doesn't publish: the install system takes the device's identity
+  from the add-on the computer made for that unit, and reads USB in small
+  pieces, so the stream no longer loses its framing. An interrupted install writes only what differs when
+  it resumes, and `/boot` on an installed 32-bit system no longer waits on
+  a late volume ID. m1n1 never reads boot files past the end of the boot
+  partition (Shayne Legault, m1n1#36 to #39).
 - The systems the Orchard app offers come from orchard's list of
   distributions (`distributions.toml`), published with every build: a new
   system or channel reaches every app without a new app.
