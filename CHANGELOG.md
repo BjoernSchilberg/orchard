@@ -11,6 +11,11 @@ is missing or empty.
 
 ## Unreleased
 
+- iPad 8 (Wi-Fi, `j171a`): both cameras work at 30 fps, and the Camera app
+  takes photos and records video with sound. The firmware recipe installs
+  their ISP firmware (`isp-t8020-j17x.bin`, from iPadOS 17.7), on the
+  Cellular model (`j172a`) as well, whose cameras stay off in the kernel
+  until its camera platform is known.
 - Installed systems start about a second sooner (measured on an iPhone 8):
   the kernel lies unpacked on the boot partition. A system that is already
   installed gets it with its next kernel update.
