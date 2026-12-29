@@ -11,6 +11,9 @@ is missing or empty.
 
 ## Unreleased
 
+- iPhone 8 and 8 Plus: touch no longer loses taps, and typing no longer gets
+  worse until the screen stops answering. Light taps register too (Teckdb,
+  linux#691).
 - iPad 8 (Wi-Fi, `j171a`): both cameras work at 30 fps, and the Camera app
   takes photos and records video with sound. The firmware recipe installs
   their ISP firmware (`isp-t8020-j17x.bin`, from iPadOS 17.7), on the
@@ -24,9 +27,16 @@ is missing or empty.
   and power. It also opens for five seconds when several Linux systems are
   installed, and when the default can't start, with the reason. With one Linux
   system nothing changes: it starts at once.
+- iPhone 8, 8 Plus and X: an install copies the light sensor's factory
+  calibration from iOS, so the sensor can report real lux (seen on an
+  iPhone 8 Plus, `d211`). It needs an `orchard` that knows the step and a
+  kernel whose driver accepts the calibration. A system that is already
+  installed doesn't get it. (BLTs-Ice)
 - Every dev build's release page lists what is new in it: the changelog
   entries added since the previous dev build, or one line saying nothing
   changed for users.
+- iPhone 5 (GSM): screen on/off, Bluetooth audio and USB serial are listed as
+  working.
 
 ## [0.4.6] - 2026-12-28
 
